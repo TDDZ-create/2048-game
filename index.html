@@ -1,0 +1,1804 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="classic">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover, orientation=portrait">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#faf8ef">
+<link rel="manifest" href="manifest.json">
+<meta name="app-version" content="4">
+<title>2048</title>
+<style>
+/* ============ RESET & BASE ============ */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;touch-action:manipulation;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;display:flex;justify-content:center;align-items:center;transition:background .3s}
+
+/* ============ THEME: CLASSIC (default) ============ */
+[data-theme="classic"]{--bg:#faf8ef;--board-bg:#bbada0;--cell-bg:rgba(238,228,218,0.35);--text:#776e65;--text-light:#f9f6f2;--header:#776e65;--btn-bg:#8f7a66;--btn-text:#f9f6f2;--score-bg:#bbada0;--score-text:#fff;--modal-bg:#fff;--modal-overlay:rgba(0,0,0,.35);--tile-2:#eee4da;--tile-4:#ede0c8;--tile-8:#d4914a;--tile-16:#d07830;--tile-32:#cc5a38;--tile-64:#c04028;--tile-128:#f2d96c;--tile-256:#f0d050;--tile-512:#ecc830;--tile-1024:#e8c020;--tile-2048:#edb810;--tile-super:#d4a010}
+/* all tile text black — unified rule below */
+
+/* ============ THEME: DARK ============ */
+[data-theme="dark"]{--bg:#1a1a2e;--board-bg:#16213e;--cell-bg:rgba(255,255,255,0.08);--text:#ccc;--text-light:#fff;--header:#e0e0e0;--btn-bg:#0f3460;--btn-text:#e0e0e0;--score-bg:#16213e;--score-text:#e0e0e0;--modal-bg:#1a1a2e;--modal-overlay:rgba(0,0,0,.6);--tile-2:#c8c8d8;--tile-4:#b0b0c8;--tile-8:#98b8d0;--tile-16:#80b0d0;--tile-32:#68a8d0;--tile-64:#50c8c0;--tile-128:#48b8a8;--tile-256:#40a898;--tile-512:#c06868;--tile-1024:#b85555;--tile-2048:#c8a830;--tile-super:#a04040}
+
+/* ============ THEME: MINIMAL ============ */
+[data-theme="minimal"]{--bg:#fff;--board-bg:#f5f5f5;--cell-bg:#e8e8e8;--text:#333;--text-light:#fff;--header:#333;--btn-bg:#333;--btn-text:#fff;--score-bg:#f5f5f5;--score-text:#333;--modal-bg:#fff;--modal-overlay:rgba(0,0,0,.3);--tile-2:#f0f0f0;--tile-4:#e4e4e4;--tile-8:#d4d4d4;--tile-16:#c4c4c4;--tile-32:#b4b4b4;--tile-64:#a4a4a4;--tile-128:#94c4d4;--tile-256:#84bccc;--tile-512:#78b4c0;--tile-1024:#6cacb4;--tile-2048:#60a4a8;--tile-super:#509090}
+
+/* ============ THEME: HUAWEI ============ */
+[data-theme="huawei"]{--bg:#0d0d0d;--board-bg:#1a1a1a;--cell-bg:rgba(255,255,255,0.04);--text:#ccc;--text-light:#fff;--header:#fff;--btn-bg:#cf0a2c;--btn-text:#fff;--score-bg:#1a1a1a;--score-text:#cf0a2c;--modal-bg:#1a1a1a;--modal-overlay:rgba(0,0,0,.7);--tile-2:#e8d0d0;--tile-4:#e0c0c0;--tile-8:#c87878;--tile-16:#c06060;--tile-32:#b84848;--tile-64:#a03030;--tile-128:#f0b888;--tile-256:#f0c068;--tile-512:#edd058;--tile-1024:#e8c848;--tile-2048:#d4a000;--tile-super:#e8b800}
+
+/* ============ UNIFIED TILE TEXT COLOR — all black ============ */
+.tile{color:#1a1a1a}
+/* ============ TILE BACKGROUND COLORS (uses CSS vars from each theme) ============ */
+.tile-2     { background: var(--tile-2) }
+.tile-4     { background: var(--tile-4) }
+.tile-8     { background: var(--tile-8) }
+.tile-16    { background: var(--tile-16) }
+.tile-32    { background: var(--tile-32) }
+.tile-64    { background: var(--tile-64) }
+.tile-128   { background: var(--tile-128) }
+.tile-256   { background: var(--tile-256) }
+.tile-512   { background: var(--tile-512) }
+.tile-1024  { background: var(--tile-1024) }
+.tile-2048  { background: var(--tile-2048) }
+.tile-super { background: var(--tile-super) }
+
+/* ============ MAIN LAYOUT ============ */
+#app{width:100%;max-width:500px;height:100vh;display:flex;flex-direction:column;padding:12px 16px;overflow:hidden;background:var(--bg);transition:background .3s}
+.header{display:flex;align-items:center;justify-content:space-between;padding:4px 0 8px;flex-shrink:0}
+.header h1{font-size:28px;font-weight:800;color:var(--header);letter-spacing:-0.5px}
+.header-right{display:flex;gap:8px;align-items:center}
+.mode-badge{font-size:12px;background:var(--btn-bg);color:var(--btn-text);padding:4px 10px;border-radius:12px;font-weight:600}
+.btn-icon{width:38px;height:38px;border:none;border-radius:10px;background:var(--btn-bg);color:var(--btn-text);font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:opacity .15s}
+.btn-icon:active{opacity:.7}
+
+/* ============ SCORES ============ */
+.scores{display:flex;gap:10px;flex-shrink:0;margin-bottom:6px}
+.score-box{flex:1;background:var(--score-bg);border-radius:10px;padding:8px 10px;text-align:center}
+.score-box .label{font-size:11px;color:var(--score-text);opacity:.7;text-transform:uppercase;font-weight:600}
+.score-box .value{font-size:22px;font-weight:800;color:var(--score-text);line-height:1.1}
+.score-box.highlight .value{color:#edc22e}
+
+/* ============ STATS BAR ============ */
+.stats-bar{display:flex;gap:16px;justify-content:center;padding:6px 0;flex-shrink:0;font-size:13px;color:var(--text);opacity:.7}
+.stats-bar span{display:flex;align-items:center;gap:4px}
+
+/* ============ BOARD ============ */
+.board-wrapper{flex:1;display:flex;align-items:center;justify-content:center;min-height:0;padding:4px 0}
+.board-container{position:relative;width:100%;max-width:100%;aspect-ratio:1}
+.board-bg{position:absolute;inset:0;display:grid;gap:var(--gap);padding:var(--gap);background:var(--board-bg);border-radius:12px;transition:background .3s}
+.board-bg.size-4{grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(4,1fr);--gap:8px}
+.board-bg.size-5{grid-template-columns:repeat(5,1fr);grid-template-rows:repeat(5,1fr);--gap:6px}
+.board-bg.size-6{grid-template-columns:repeat(6,1fr);grid-template-rows:repeat(6,1fr);--gap:5px}
+.cell{background:var(--cell-bg);border-radius:6px;transition:background .3s}
+.tile-layer{position:absolute;inset:0;z-index:2}
+.tile{position:absolute;display:flex;align-items:center;justify-content:center;font-weight:800;border-radius:6px;z-index:1}
+.tile.size-4{font-size:min(8vw,36px)}
+.tile.size-5{font-size:min(6.5vw,28px)}
+.tile.size-6{font-size:min(4.5vw,18px)}
+.tile-new{animation:tile-appear .25s ease}
+.tile-merged{animation:tile-merge .42s cubic-bezier(.25,.1,.25,1);z-index:2}
+
+/* ============ CONTROLS ============ */
+.controls{display:flex;gap:8px;padding:10px 0;flex-shrink:0}
+.btn{flex:1;border:none;border-radius:10px;background:var(--btn-bg);color:var(--btn-text);font-size:14px;font-weight:700;padding:12px 8px;cursor:pointer;transition:opacity .15s;white-space:nowrap}
+.btn:active{opacity:.7}
+.btn-secondary{background:transparent;color:var(--text);border:1.5px solid var(--cell-bg)}
+.bottom-bar{display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom,8px);flex-shrink:0}
+.btn-text{background:none;border:none;color:var(--text);font-size:13px;opacity:.6;cursor:pointer;padding:6px 12px}
+
+/* ============ MODALS ============ */
+.modal-overlay{position:fixed;inset:0;background:var(--modal-overlay);z-index:100;display:flex;align-items:center;justify-content:center;animation:fadeIn .2s ease}
+.modal{background:var(--modal-bg);border-radius:16px;padding:24px;width:min(90vw,380px);max-height:80vh;overflow-y:auto;animation:slideUp .25s ease;color:var(--text)}
+.modal h2{font-size:20px;margin-bottom:16px;text-align:center;color:var(--header)}
+.modal-close{position:absolute;top:12px;right:12px;width:32px;height:32px;border:none;background:none;font-size:20px;cursor:pointer;color:var(--text);opacity:.5}
+.save-slot{display:flex;align-items:center;justify-content:space-between;padding:12px;margin:8px 0;background:var(--cell-bg);border-radius:10px;gap:10px}
+.save-slot .info{flex:1;min-width:0}
+.save-slot .name{font-weight:700;font-size:14px;color:var(--header)}
+.save-slot .meta{font-size:11px;opacity:.6;margin-top:2px}
+.save-slot .actions{display:flex;gap:6px}
+.save-slot .btn-sm{padding:6px 12px;border:none;border-radius:6px;font-size:12px;font-weight:600;cursor:pointer}
+.btn-sm.load{background:var(--btn-bg);color:var(--btn-text)}
+.btn-sm.save{background:#4caf50;color:#fff}
+.btn-sm.delete{background:#e53935;color:#fff}
+.empty-slot{font-size:12px;opacity:.4}
+
+/* History list */
+.history-list{max-height:50vh;overflow-y:auto}
+.history-item{display:flex;justify-content:space-between;align-items:center;padding:10px 12px;margin:4px 0;background:var(--cell-bg);border-radius:8px;font-size:13px}
+.history-item .h-score{font-weight:800;font-size:16px;color:var(--header)}
+.history-item .h-meta{font-size:11px;opacity:.5;text-align:right}
+.history-item.won{border-left:3px solid #4caf50}
+
+/* Settings panel - slide from right */
+.settings-panel{position:fixed;top:0;right:0;bottom:0;width:min(85vw,320px);background:var(--modal-bg);z-index:101;padding:24px 20px;overflow-y:auto;transform:translateX(100%);transition:transform .3s ease;color:var(--text)}
+.settings-panel.open{transform:translateX(0)}
+.settings-backdrop{position:fixed;inset:0;background:var(--modal-overlay);z-index:100;opacity:0;pointer-events:none;transition:opacity .3s ease}
+.settings-backdrop.open{opacity:1;pointer-events:auto}
+.settings-panel h3{font-size:18px;margin-bottom:20px;color:var(--header)}
+.setting-group{margin-bottom:20px}
+.settings-footer{position:absolute;bottom:12px;right:20px;font-size:11px;opacity:.35;color:#000;pointer-events:none}
+.setting-group .label{font-size:13px;font-weight:700;margin-bottom:8px;color:var(--header);opacity:.7;text-transform:uppercase;letter-spacing:.5px}
+.theme-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.theme-option{padding:12px 8px;border:2px solid transparent;border-radius:10px;cursor:pointer;text-align:center;font-size:13px;font-weight:600;transition:all .15s}
+.theme-option.active{border-color:var(--btn-bg)}
+.theme-option.classic{background:#faf8ef;color:#776e65}
+.theme-option.dark{background:#1a1a2e;color:#e0e0e0}
+.theme-option.minimal{background:#fff;color:#333;border:1px solid #ddd}
+.theme-option.huawei{background:#0d0d0d;color:#cf0a2c}
+
+.toggle-row{display:flex;justify-content:space-between;align-items:center;padding:8px 0}
+.toggle-row .t-label{font-size:14px}
+.toggle-switch{width:48px;height:28px;background:#ccc;border-radius:14px;position:relative;cursor:pointer;transition:background .2s;flex-shrink:0}
+.toggle-switch.on{background:#4caf50}
+.toggle-switch::after{content:'';position:absolute;top:3px;left:3px;width:22px;height:22px;background:#fff;border-radius:50%;transition:transform .2s}
+.toggle-switch.on::after{transform:translateX(20px)}
+
+/* Win/Lose dialog */
+.win-dialog,.lose-dialog{text-align:center}
+.win-dialog .icon,.lose-dialog .icon{font-size:48px;margin-bottom:8px}
+.win-dialog p,.lose-dialog p{margin:8px 0 16px;opacity:.7;font-size:14px}
+.dialog-btns{display:flex;gap:8px}
+.dialog-btns .btn{flex:1}
+
+/* Combo toast */
+.combo-toast{position:fixed;top:20%;left:50%;transform:translate(-50%,0);z-index:50;font-size:22px;font-weight:900;opacity:0;pointer-events:none;transition:all .3s ease;text-shadow:0 2px 8px rgba(0,0,0,.2)}
+.combo-toast.show{opacity:1;transform:translate(-50%,-20px)}
+.combo-toast.pop{opacity:0;transform:translate(-50%,-40px)}
+
+/* Score popup */
+.score-popup{position:absolute;z-index:10;font-size:18px;font-weight:900;color:#e74c3c;pointer-events:none;opacity:0;transform:translate(-50%,0);transition:opacity .25s ease,transform .35s ease-out;text-shadow:0 1px 3px rgba(0,0,0,.15)}
+.score-popup.show{opacity:1;transform:translate(-50%,-10px)}
+.score-popup.pop{opacity:0;transform:translate(-50%,-28px)}
+
+/* Update banner */
+.update-banner{position:fixed;bottom:0;left:0;right:0;background:var(--modal-bg);border-top:2px solid #4caf50;padding:12px 16px;z-index:60;display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:14px;color:var(--text);box-shadow:0 -2px 12px rgba(0,0,0,.12);animation:slideUp .3s ease}
+.update-banner .btn-update{padding:8px 20px;border:none;border-radius:8px;background:#4caf50;color:#fff;font-weight:700;font-size:13px;cursor:pointer;flex-shrink:0}
+
+/* Version toast */
+.version-toast{position:fixed;top:18px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.82);color:#fff;border-radius:20px;padding:10px 20px;font-size:13px;font-weight:600;z-index:200;pointer-events:none;white-space:nowrap;letter-spacing:.5px;animation:toastIn .4s ease,toastOut .35s 1.6s ease forwards}
+@keyframes toastIn{from{opacity:0;transform:translateX(-50%) translateY(-12px)}to{opacity:1;transform:translateX(-50%) translateY(0)}}
+@keyframes toastOut{from{opacity:1}to{opacity:0}}
+
+/* ============ ANIMATIONS ============ */
+/* Tile slide: transition on left/top (GPU-composited on modern browsers) */
+.tile{transition:left .06s cubic-bezier(.25,.46,.45,.94),top .06s cubic-bezier(.25,.46,.45,.94);will-change:left,top,transform}
+/* New tile appear: scale from 0 with slight rotation for polish */
+@keyframes tile-appear{0%{transform:scale(0);opacity:0}70%{transform:scale(1.08);opacity:1}100%{transform:scale(1);opacity:1}}
+/* Merge: subtle elastic bounce */
+@keyframes tile-merge{0%{transform:scale(1)}30%{transform:scale(1.14)}55%{transform:scale(.93)}75%{transform:scale(1.03)}90%{transform:scale(.98)}100%{transform:scale(1)}}
+@keyframes fadeIn{0%{opacity:0}100%{opacity:1}}
+@keyframes slideUp{0%{opacity:0;transform:translateY(30px)}100%{opacity:1;transform:translateY(0)}}
+
+/* Animation disabled mode */
+.no-anim .tile{transition:none!important;animation:none!important}
+.no-anim .tile-new{animation:none!important}
+.no-anim .tile-merged{animation:none!important}
+.no-anim .combo-toast{transition:none!important;animation:none!important}
+.no-anim .score-popup{transition:none!important;animation:none!important;display:none!important}
+
+/* ============ RESPONSIVE ============ */
+@media(max-width:360px){
+  .header h1{font-size:22px}
+  .score-box .value{font-size:18px}
+  .tile.size-4{font-size:min(7vw,30px)}
+  .tile.size-6{font-size:min(4vw,16px)}
+  .btn{font-size:12px;padding:10px 6px}
+}
+@media(min-width:420px){
+  .tile.size-4{font-size:34px}
+  .tile.size-5{font-size:26px}
+  .tile.size-6{font-size:18px}
+  .board-bg.size-4{--gap:10px}
+  .board-bg.size-5{--gap:8px}
+  .board-bg.size-6{--gap:6px}
+}
+
+/* Utility */
+.hidden{display:none!important}
+</style>
+</head>
+<body>
+
+<div id="app">
+  <!-- Header -->
+  <div class="header">
+    <h1>2048</h1>
+    <div class="header-right">
+      <span class="mode-badge" id="modeBadge">4×4</span>
+      <button class="btn-icon" id="btnSettings" title="设置">⚙</button>
+    </div>
+  </div>
+
+  <!-- Scores -->
+  <div class="scores">
+    <div class="score-box">
+      <div class="label">当前分数</div>
+      <div class="value" id="curScore">0</div>
+    </div>
+    <div class="score-box highlight">
+      <div class="label">历史最高分</div>
+      <div class="value" id="highScore">0</div>
+    </div>
+    <div class="score-box">
+      <div class="label">最高方块</div>
+      <div class="value" id="highestTile">-</div>
+    </div>
+  </div>
+
+  <!-- Stats -->
+  <div class="stats-bar">
+    <span>👣 步数: <strong id="stepCount">0</strong></span>
+    <span>⏱ <strong id="timeDisplay">00:00</strong></span>
+  </div>
+
+  <!-- Board -->
+  <div class="board-wrapper">
+    <div class="board-container" id="boardContainer">
+      <div class="board-bg size-4" id="boardBg"></div>
+      <div class="tile-layer" id="tileLayer"></div>
+    </div>
+  </div>
+
+  <!-- Controls -->
+  <div class="controls">
+    <button class="btn btn-secondary" id="btnUndo">↩ 撤销</button>
+    <button class="btn" id="btnNewGame">🆕 新游戏</button>
+    <button class="btn btn-secondary" id="btnSave">💾 存档</button>
+    <button class="btn btn-secondary" id="btnTheme">🎨 主题</button>
+  </div>
+  <div class="bottom-bar">
+    <button class="btn-text" id="btnHistory">📊 历史成绩</button>
+  </div>
+</div>
+
+<!-- Combo toast -->
+<div class="combo-toast" id="comboToast"></div>
+
+<!-- Win Modal -->
+<div class="modal-overlay hidden" id="winModal">
+  <div class="modal win-dialog">
+    <div class="icon">🎉</div>
+    <h2>恭喜！你达到 2048 了！</h2>
+    <p>太厉害了！要继续挑战更高分吗？</p>
+    <div class="dialog-btns">
+      <button class="btn btn-secondary" id="btnWinEnd">结束游戏</button>
+      <button class="btn" id="btnWinContinue">继续挑战</button>
+    </div>
+  </div>
+</div>
+
+<!-- Lose Modal -->
+<div class="modal-overlay hidden" id="loseModal">
+  <div class="modal lose-dialog">
+    <div class="icon">😞</div>
+    <h2>游戏结束</h2>
+    <p id="loseMsg">没有可移动的方块了</p>
+    <div class="dialog-btns">
+      <button class="btn" id="btnLoseRetry">🔄 再来一局</button>
+    </div>
+  </div>
+</div>
+
+<!-- Restore Modal -->
+<div class="modal-overlay hidden" id="restoreModal">
+  <div class="modal win-dialog">
+    <div class="icon">💾</div>
+    <h2>发现未完成的游戏</h2>
+    <p>是否恢复上次的存档？</p>
+    <div class="dialog-btns">
+      <button class="btn btn-secondary" id="btnRestoreNo">开始新游戏</button>
+      <button class="btn" id="btnRestoreYes">恢复存档</button>
+    </div>
+  </div>
+</div>
+
+<!-- Save/Load Modal -->
+<div class="modal-overlay hidden" id="saveModal">
+  <div class="modal">
+    <h2>📂 存档管理</h2>
+    <div id="saveSlots"></div>
+    <div style="text-align:center;margin-top:12px">
+      <button class="btn btn-secondary" id="btnSaveClose" style="flex:none;padding:8px 24px">关闭</button>
+    </div>
+  </div>
+</div>
+
+<!-- History Modal -->
+<div class="modal-overlay hidden" id="historyModal">
+  <div class="modal">
+    <h2>📊 历史成绩</h2>
+    <div class="history-list" id="historyList"></div>
+    <div style="text-align:center;margin-top:12px">
+      <button class="btn btn-secondary" id="btnHistoryClose" style="flex:none;padding:8px 24px">关闭</button>
+    </div>
+  </div>
+</div>
+
+<!-- Settings Panel -->
+<div class="settings-backdrop" id="settingsBackdrop"></div>
+<div class="settings-panel" id="settingsPanel">
+  <h3>⚙ 设置</h3>
+  <div class="setting-group">
+    <div class="label">游戏模式</div>
+    <div style="display:flex;gap:8px">
+      <button class="btn btn-secondary" id="setMode4" style="flex:none;padding:8px 16px">4×4 经典</button>
+      <button class="btn btn-secondary" id="setMode5" style="flex:none;padding:8px 16px">5×5 进阶</button>
+      <button class="btn btn-secondary" id="setMode6" style="flex:none;padding:8px 16px">6×6 挑战</button>
+    </div>
+    <div style="font-size:11px;opacity:.5;margin-top:6px">切换模式将开始新游戏</div>
+  </div>
+  <div class="setting-group">
+    <div class="label">主题配色</div>
+    <div class="theme-grid">
+      <div class="theme-option classic active" data-theme="classic">🎨 经典暖色</div>
+      <div class="theme-option dark" data-theme="dark">🌙 暗色护眼</div>
+      <div class="theme-option minimal" data-theme="minimal">⬜ 极简黑白</div>
+      <div class="theme-option huawei" data-theme="huawei">❤ 华为风格</div>
+    </div>
+  </div>
+  <div class="setting-group">
+    <div class="label">功能开关</div>
+    <div class="toggle-row">
+      <span class="t-label">🔊 音效</span>
+      <div class="toggle-switch on" id="toggleSound"></div>
+    </div>
+    <div class="toggle-row">
+      <span class="t-label">✨ 动画特效</span>
+      <div class="toggle-switch on" id="toggleAnim"></div>
+    </div>
+    <div class="toggle-row">
+      <span class="t-label">➕ 得分弹窗</span>
+      <div class="toggle-switch on" id="toggleScorePopup"></div>
+    </div>
+    <div class="toggle-row">
+      <span class="t-label">📳 震动反馈</span>
+      <div class="toggle-switch on" id="toggleHaptic"></div>
+    </div>
+  </div>
+  <div class="setting-group">
+    <button class="btn btn-secondary" id="btnCheckUpdate" style="width:100%;padding:10px">🔄 检查更新</button>
+    <div id="updateStatus" style="font-size:12px;opacity:.6;margin-top:6px;text-align:center"></div>
+  </div>
+  <div class="settings-footer">凡凡最可爱</div>
+</div>
+
+<script>
+/* =================================================================================
+   2048 GAME ENGINE — Core logic, no DOM dependencies
+   ================================================================================= */
+class GameEngine {
+  constructor(size = 4) {
+    this.size = size;
+    this.grid = [];
+    this.tileIds = [];       // parallel to grid, unique ID per tile
+    this.tileIdCounter = 0;  // auto-increment ID source
+    this.score = 0;
+    this.steps = 0;
+    this.startTime = Date.now();
+    this.elapsedTime = 0;
+    this.undoStack = [];
+    this.hasWon = false;
+    this.wonContinue = false;
+    this.gameOver = false;
+    this.mergedThisMove = 0;
+    this.lastMergePositions = [];
+    this.lastNewTile = null;
+    // Animation tracking
+    this._tileMovedFrom = {};   // {id: {fromRow, fromCol}}
+    this._mergedIds = new Set(); // IDs that were consumed by merge
+    this.init(size);
+  }
+
+  _nextTileId() { return ++this.tileIdCounter; }
+  _emptyGrid(size) {
+    const s = size || this.size;
+    this.grid = Array.from({ length: s }, () => Array(s).fill(0));
+    this.tileIds = Array.from({ length: s }, () => Array(s).fill(0));
+  }
+
+  init(size) {
+    this.size = size || this.size;
+    this._emptyGrid(this.size);
+    this.tileIdCounter = 0;
+    this.score = 0;
+    this.steps = 0;
+    this.startTime = Date.now();
+    this.elapsedTime = 0;
+    this.undoStack = [];
+    this.hasWon = false;
+    this.wonContinue = false;
+    this.gameOver = false;
+    this.mergedThisMove = 0;
+    this.lastMergePositions = [];
+    this.lastNewTile = null;
+    this._tileMovedFrom = {};
+    this._mergedIds = new Set();
+    this.spawnTile();
+    this.spawnTile();
+  }
+
+  spawnTile() {
+    const empty = [];
+    for (let r = 0; r < this.size; r++)
+      for (let c = 0; c < this.size; c++)
+        if (this.grid[r][c] === 0) empty.push({ row: r, col: c });
+    if (empty.length === 0) return null;
+    const { row, col } = empty[Math.floor(Math.random() * empty.length)];
+    const value = Math.random() < 0.9 ? 2 : 4;
+    this.grid[row][col] = value;
+    this.tileIds[row][col] = this._nextTileId();
+    this.lastNewTile = { row, col, value, id: this.tileIds[row][col] };
+    return this.lastNewTile;
+  }
+
+  // Get a flat list of {id, row, col, value} for rendering
+  getTileList() {
+    const tiles = [];
+    for (let r = 0; r < this.size; r++)
+      for (let c = 0; c < this.size; c++)
+        if (this.grid[r][c] !== 0)
+          tiles.push({ id: this.tileIds[r][c], row: r, col: c, value: this.grid[r][c] });
+    return tiles;
+  }
+
+  saveUndoState() {
+    this.undoStack.push({
+      grid: this.grid.map(r => [...r]),
+      tileIds: this.tileIds.map(r => [...r]),
+      tileIdCounter: this.tileIdCounter,
+      score: this.score,
+      steps: this.steps,
+      hasWon: this.hasWon,
+      wonContinue: this.wonContinue,
+      gameOver: this.gameOver
+    });
+  }
+
+  undo() {
+    if (this.undoStack.length === 0) return false;
+    const prev = this.undoStack.pop();
+    this.grid = prev.grid.map(r => [...r]);
+    this.tileIds = prev.tileIds.map(r => [...r]);
+    this.tileIdCounter = prev.tileIdCounter;
+    this.score = prev.score;
+    this.steps = prev.steps;
+    this.hasWon = prev.hasWon;
+    this.wonContinue = prev.wonContinue;
+    this.gameOver = prev.gameOver;
+    this._tileMovedFrom = {};
+    this._mergedIds = new Set();
+    return true;
+  }
+
+  move(direction) {
+    if (this.gameOver) return { moved: false, merges: [], scoreGained: 0 };
+    this.saveUndoState();
+
+    // Record old positions of every tile for slide animation
+    this._tileMovedFrom = {};
+    this._mergedIds = new Set();
+    for (let r = 0; r < this.size; r++)
+      for (let c = 0; c < this.size; c++)
+        if (this.tileIds[r][c] !== 0)
+          this._tileMovedFrom[this.tileIds[r][c]] = { row: r, col: c };
+
+    const traversals = this._getTraversals(direction);
+    let moved = false;
+    const allMerges = [];
+    let totalScore = 0;
+
+    for (const line of traversals) {
+      const values = line.map(([r, c]) => this.grid[r][c]);
+      const ids    = line.map(([r, c]) => this.tileIds[r][c]);
+      const result = this._slideLine(values, ids);
+      if (result.changed) {
+        moved = true;
+        line.forEach(([r, c], i) => {
+          this.grid[r][c]    = result.values[i];
+          this.tileIds[r][c] = result.ids[i];
+        });
+        for (const mergeIdx of result.mergePositions) {
+          const [r, c] = line[mergeIdx];
+          allMerges.push({ row: r, col: c, value: this.grid[r][c], id: this.tileIds[r][c] });
+        }
+      }
+      totalScore += result.score;
+    }
+
+    if (moved) {
+      this.score += totalScore;
+      this.steps++;
+      this.mergedThisMove = allMerges.length;
+      this.lastMergePositions = allMerges;
+      this.spawnTile();
+    } else {
+      this.undoStack.pop(); // remove the state we just saved (no move happened)
+      this.mergedThisMove = 0;
+      this.lastMergePositions = [];
+      this.lastNewTile = null;
+      this._tileMovedFrom = {};
+      this._mergedIds = new Set();
+    }
+
+    if (!this.hasWon && !this.wonContinue && this._checkWin()) {
+      this.hasWon = true;
+    }
+    if (!this.canMove()) {
+      this.gameOver = true;
+    }
+
+    return { moved, merges: allMerges, scoreGained: totalScore };
+  }
+
+  _getTraversals(direction) {
+    const t = [];
+    if (direction === 'left') {
+      for (let r = 0; r < this.size; r++)
+        t.push(Array.from({ length: this.size }, (_, c) => [r, c]));
+    } else if (direction === 'right') {
+      for (let r = 0; r < this.size; r++)
+        t.push(Array.from({ length: this.size }, (_, c) => [r, this.size - 1 - c]));
+    } else if (direction === 'up') {
+      for (let c = 0; c < this.size; c++)
+        t.push(Array.from({ length: this.size }, (_, r) => [r, c]));
+    } else if (direction === 'down') {
+      for (let c = 0; c < this.size; c++)
+        t.push(Array.from({ length: this.size }, (_, r) => [this.size - 1 - r, c]));
+    }
+    return t;
+  }
+
+  _slideLine(values, ids) {
+    // Filter out zeros (keep value-id pairs)
+    const pairs = [];
+    for (let i = 0; i < values.length; i++) {
+      if (values[i] !== 0) pairs.push({ value: values[i], id: ids[i] });
+    }
+
+    const resultVals = [];
+    const resultIds  = [];
+    const mergePositions = [];
+    let score = 0;
+    let i = 0;
+
+    while (i < pairs.length) {
+      if (i < pairs.length - 1 && pairs[i].value === pairs[i + 1].value) {
+        // Merge: track consumed IDs, create new ID for result
+        this._mergedIds.add(pairs[i].id);
+        this._mergedIds.add(pairs[i + 1].id);
+        const newVal = pairs[i].value * 2;
+        const newId  = this._nextTileId();
+        resultVals.push(newVal);
+        resultIds.push(newId);
+        score += newVal;
+        mergePositions.push(resultVals.length - 1);
+        i += 2;
+      } else {
+        resultVals.push(pairs[i].value);
+        resultIds.push(pairs[i].id);
+        i++;
+      }
+    }
+
+    while (resultVals.length < values.length) {
+      resultVals.push(0);
+      resultIds.push(0);
+    }
+
+    const changed = values.some((v, idx) => v !== resultVals[idx]);
+    return { values: resultVals, ids: resultIds, score, changed, mergePositions };
+  }
+
+  _checkWin() {
+    for (let r = 0; r < this.size; r++)
+      for (let c = 0; c < this.size; c++)
+        if (this.grid[r][c] >= 2048) return true;
+    return false;
+  }
+
+  canMove() {
+    for (let r = 0; r < this.size; r++) {
+      for (let c = 0; c < this.size; c++) {
+        if (this.grid[r][c] === 0) return true;
+        if (c < this.size - 1 && this.grid[r][c] === this.grid[r][c + 1]) return true;
+        if (r < this.size - 1 && this.grid[r][c] === this.grid[r + 1][c]) return true;
+      }
+    }
+    return false;
+  }
+
+  getHighestTile() {
+    let max = 0;
+    for (const row of this.grid)
+      for (const v of row)
+        if (v > max) max = v;
+    return max;
+  }
+
+  getElapsedMs() {
+    return this.elapsedTime + (Date.now() - this.startTime);
+  }
+
+  getState() {
+    return {
+      grid: this.grid.map(r => [...r]),
+      tileIds: this.tileIds.map(r => [...r]),
+      tileIdCounter: this.tileIdCounter,
+      score: this.score,
+      steps: this.steps,
+      startTime: this.startTime,
+      elapsedTime: this.getElapsedMs(),
+      size: this.size,
+      hasWon: this.hasWon,
+      wonContinue: this.wonContinue,
+      gameOver: this.gameOver
+    };
+  }
+
+  restoreState(state) {
+    this.size = state.size;
+    this.grid = state.grid.map(r => [...r]);
+    this.tileIds = (state.tileIds || []).map(r => [...r]);
+    this.tileIdCounter = state.tileIdCounter || 0;
+    // Fallback: if old save has no tileIds, generate them
+    if (this.tileIds.length === 0 || !this.tileIds[0]) {
+      this.tileIds = Array.from({ length: this.size }, () => Array(this.size).fill(0));
+      for (let r = 0; r < this.size; r++)
+        for (let c = 0; c < this.size; c++)
+          if (this.grid[r][c] !== 0)
+            this.tileIds[r][c] = this._nextTileId();
+      this.tileIdCounter = Math.max(this.tileIdCounter, 1);
+    }
+    this.score = state.score;
+    this.steps = state.steps;
+    this.elapsedTime = state.elapsedTime || 0;
+    this.startTime = Date.now();
+    this.hasWon = state.hasWon;
+    this.wonContinue = state.wonContinue;
+    this.gameOver = state.gameOver;
+    this.undoStack = [];
+    this.mergedThisMove = 0;
+    this.lastMergePositions = [];
+    this.lastNewTile = null;
+    this._tileMovedFrom = {};
+    this._mergedIds = new Set();
+  }
+}
+
+/* =================================================================================
+   SOUND ENGINE — Web Audio API synthesized sounds
+   ================================================================================= */
+class SoundEngine {
+  constructor() {
+    this.ctx = null;
+    this.enabled = true;
+  }
+
+  init() {
+    if (this.ctx) return;
+    try {
+      this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+    } catch(e) { /* audio not supported */ }
+  }
+
+  setEnabled(v) { this.enabled = v; }
+
+  _tone(freq, duration, volume = 0.12, type = 'sine') {
+    if (!this.enabled || !this.ctx) return;
+    const osc = this.ctx.createOscillator();
+    const gain = this.ctx.createGain();
+    osc.type = type;
+    osc.frequency.value = freq;
+    gain.gain.setValueAtTime(volume, this.ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + duration);
+    osc.connect(gain);
+    gain.connect(this.ctx.destination);
+    osc.start(this.ctx.currentTime);
+    osc.stop(this.ctx.currentTime + duration);
+  }
+
+  play(type) {
+    if (!this.enabled || !this.ctx) return;
+    switch(type) {
+      case 'move':
+        this._tone(260, 0.06, 0.08, 'sine');
+        break;
+      case 'merge':
+        this._tone(523, 0.12, 0.14, 'sine');
+        setTimeout(() => { if (this.enabled && this.ctx) this._tone(659, 0.08, 0.08, 'sine'); }, 40);
+        break;
+      case 'combo':
+        this._tone(523, 0.15, 0.12, 'triangle');
+        setTimeout(() => { if (this.enabled && this.ctx) this._tone(659, 0.1, 0.1, 'triangle'); }, 50);
+        setTimeout(() => { if (this.enabled && this.ctx) this._tone(784, 0.1, 0.08, 'triangle'); }, 100);
+        break;
+      case 'win':
+        [523, 659, 784, 1047].forEach((f, i) => {
+          setTimeout(() => { if (this.enabled && this.ctx) this._tone(f, 0.25, 0.14, 'sine'); }, i * 120);
+        });
+        break;
+      case 'lose':
+        [400, 350, 300, 200].forEach((f, i) => {
+          setTimeout(() => { if (this.enabled && this.ctx) this._tone(f, 0.3, 0.1, 'triangle'); }, i * 150);
+        });
+        break;
+    }
+  }
+}
+
+/* =================================================================================
+   SAVE MANAGER — localStorage multi-slot persistence
+   ================================================================================= */
+class SaveManager {
+  constructor() {
+    this.key = '2048_saves';
+    this.maxSlots = 5;
+  }
+
+  _read() {
+    try {
+      const data = localStorage.getItem(this.key);
+      return data ? JSON.parse(data) : [];
+    } catch(e) { return []; }
+  }
+
+  _write(saves) {
+    try { localStorage.setItem(this.key, JSON.stringify(saves)); } catch(e) {}
+  }
+
+  autoSave(state, theme) {
+    const saves = this._read();
+    const slot = {
+      id: 0,
+      name: '自动存档',
+      state: { ...state, startTime: undefined, elapsedTime: state.elapsedTime || 0 },
+      theme,
+      timestamp: Date.now()
+    };
+    const idx = saves.findIndex(s => s.id === 0);
+    if (idx >= 0) saves[idx] = slot;
+    else saves.unshift(slot);
+    this._write(saves);
+  }
+
+  manualSave(slotId, state, theme, name) {
+    const saves = this._read();
+    const slot = {
+      id: slotId,
+      name: name || `存档 ${slotId}`,
+      state: { ...state, startTime: undefined, elapsedTime: state.elapsedTime || 0 },
+      theme,
+      timestamp: Date.now()
+    };
+    const idx = saves.findIndex(s => s.id === slotId);
+    if (idx >= 0) saves[idx] = slot;
+    else saves.push(slot);
+    if (saves.length > this.maxSlots) saves.splice(this.maxSlots);
+    this._write(saves);
+  }
+
+  loadSlot(slotId) {
+    const saves = this._read();
+    return saves.find(s => s.id === slotId) || null;
+  }
+
+  deleteSlot(slotId) {
+    const saves = this._read().filter(s => s.id !== slotId);
+    this._write(saves);
+  }
+
+  getAllSlots() {
+    const saves = this._read();
+    const slots = [];
+    for (let i = 0; i < this.maxSlots; i++) {
+      const s = saves.find(s => s.id === i);
+      slots.push(s ? { ...s } : { id: i, empty: true });
+    }
+    return slots;
+  }
+
+  hasAutoSave() {
+    return this._read().some(s => s.id === 0);
+  }
+
+  getAutoSave() {
+    return this.loadSlot(0);
+  }
+}
+
+/* =================================================================================
+   STATS TRACKER — high scores, history, leaderboard
+   ================================================================================= */
+class StatsTracker {
+  constructor() {
+    this.key = '2048_stats';
+  }
+
+  _read() {
+    try {
+      const data = localStorage.getItem(this.key);
+      return data ? JSON.parse(data) : { highScore: 0, highestTile: 0, totalGamesPlayed: 0, totalWins: 0, history: [] };
+    } catch(e) { return { highScore: 0, highestTile: 0, totalGamesPlayed: 0, totalWins: 0, history: [] }; }
+  }
+
+  _write(stats) {
+    try { localStorage.setItem(this.key, JSON.stringify(stats)); } catch(e) {}
+  }
+
+  recordGame(state, won) {
+    const stats = this._read();
+    stats.totalGamesPlayed++;
+    if (won) stats.totalWins++;
+
+    const score = state.score;
+    const highestTile = state.getHighestTile();
+    const duration = state.elapsedTime || state.getElapsedMs();
+
+    if (score > stats.highScore) stats.highScore = score;
+    if (highestTile > stats.highestTile) stats.highestTile = highestTile;
+
+    stats.history.unshift({
+      date: Date.now(),
+      score,
+      steps: state.steps,
+      duration,
+      highestTile,
+      size: state.size,
+      won
+    });
+
+    // Keep last 50 entries
+    if (stats.history.length > 50) stats.history = stats.history.slice(0, 50);
+
+    this._write(stats);
+    return stats;
+  }
+
+  getStats() { return this._read(); }
+  getHighScore() { return this._read().highScore || 0; }
+  getHighestTile() { return this._read().highestTile || 0; }
+  getHistory() { return this._read().history || []; }
+}
+
+/* =================================================================================
+   SETTINGS MANAGER — user preferences
+   ================================================================================= */
+class SettingsManager {
+  constructor() {
+    this.key = '2048_settings';
+    this.defaults = {
+      theme: 'classic',
+      soundEnabled: true,
+      animationEnabled: true,
+      scorePopupEnabled: true,
+      hapticEnabled: true,
+      gridSize: 4
+    };
+  }
+
+  getAll() {
+    try {
+      const data = localStorage.getItem(this.key);
+      return data ? { ...this.defaults, ...JSON.parse(data) } : { ...this.defaults };
+    } catch(e) { return { ...this.defaults }; }
+  }
+
+  get(key) { return this.getAll()[key]; }
+  set(key, value) {
+    const settings = this.getAll();
+    settings[key] = value;
+    try { localStorage.setItem(this.key, JSON.stringify(settings)); } catch(e) {}
+  }
+}
+
+/* =================================================================================
+   MAIN APP — ties everything together, handles DOM & rendering
+   ================================================================================= */
+class App {
+  constructor() {
+    this.engine = new GameEngine(4);
+    this.sound = new SoundEngine();
+    this.saves = new SaveManager();
+    this.stats = new StatsTracker();
+    this.settings = new SettingsManager();
+    this.tileElements = {};    // DOM pool keyed by tile ID
+    this._haptics = null;     // Capacitor haptics plugin (APK only)
+
+    this.currentTheme = 'classic';
+    this.timerInterval = null;
+    this.isPaused = false;
+    this.lastComboToast = 0;
+
+    // Bind DOM refs
+    this.$ = (sel) => document.querySelector(sel);
+    this.$$ = (sel) => document.querySelectorAll(sel);
+
+    this.init();
+  }
+
+  init() {
+    // Load settings
+    const cfg = this.settings.getAll();
+    this.currentTheme = cfg.theme;
+    this.sound.enabled = cfg.soundEnabled;
+    const animOn = cfg.animationEnabled;
+    const gridSize = cfg.gridSize;
+
+    // Apply theme
+    document.documentElement.setAttribute('data-theme', this.currentTheme);
+    if (!animOn) document.body.classList.add('no-anim');
+
+    // Build background cells
+    this._buildBoardBg(gridSize);
+
+    // Bind events
+    this._bindInput();
+    this._bindButtons();
+
+    // Check for auto-save (returns true if restore modal shown)
+    const showingRestore = this._checkAutoSave(gridSize);
+
+    // Update UI
+    this._updateScores();
+    this._updateModeBadge();
+
+    if (!showingRestore) {
+      this._renderBoard();
+      this._startTimer();
+    }
+
+    // Sync settings panel
+    this._syncSettingsPanel();
+
+    // Version toast (show immediately if just updated)
+    this._showVersionToast();
+
+    // Check for update after startup (don't block)
+    setTimeout(() => this._checkForUpdate(), 3000);
+  }
+
+  // ---- Board Rendering ----
+  _buildBoardBg(size) {
+    const bg = this.$('#boardBg');
+    bg.className = 'board-bg size-' + size;
+    bg.innerHTML = '';
+    for (let i = 0; i < size * size; i++) {
+      const cell = document.createElement('div');
+      cell.className = 'cell';
+      bg.appendChild(cell);
+    }
+  }
+
+  _renderBoard() {
+    const layer = this.$('#tileLayer');
+    const container = this.$('#boardContainer');
+    const size = this.engine.size;
+    const containerW = container.clientWidth;
+    if (containerW <= 0) return;
+    const gap = size === 4 ? (containerW > 400 ? 10 : 8) : size === 5 ? (containerW > 400 ? 8 : 6) : (containerW > 400 ? 6 : 4);
+    const padding = gap;
+    const cellW = (containerW - padding * 2 - gap * (size - 1)) / size;
+
+    const currentTiles = this.engine.getTileList();
+    const seen = {};
+    const mergePositions = this.engine.lastMergePositions || [];
+    const mergeIdSet = new Set(mergePositions.map(m => m.id));
+    const mergedOldIds = this.engine._mergedIds || new Set();
+    const movedFrom = this.engine._tileMovedFrom || {};
+    const newTile = this.engine.lastNewTile;
+
+    for (const t of currentTiles) {
+      seen[t.id] = true;
+      const x = padding + t.col * (cellW + gap);
+      const y = padding + t.row * (cellW + gap);
+      let el = this.tileElements[t.id];
+
+      if (!el) {
+        // New tile element
+        el = document.createElement('div');
+        el.className = 'tile size-' + size + ' ' + this._tileClass(t.value);
+        el.style.width = cellW + 'px';
+        el.style.height = cellW + 'px';
+        el.style.willChange = 'left,top,transform';
+        el.textContent = t.value;
+        el.style.left = x + 'px';
+        el.style.top  = y + 'px';
+
+        // Is it a merged result?
+        if (mergeIdSet.has(t.id)) {
+          el.classList.add('tile-merged');
+        }
+        // Is it a newly spawned tile?
+        if (newTile && newTile.id === t.id) {
+          el.classList.add('tile-new');
+        }
+        // Adjust font for large numbers
+        if (t.value >= 10000) el.style.fontSize = (size === 4 ? '22px' : size === 5 ? '18px' : '14px');
+        else if (t.value >= 1000) el.style.fontSize = (size === 4 ? '26px' : size === 5 ? '22px' : '16px');
+        else el.style.fontSize = '';
+
+        this.tileElements[t.id] = el;
+        layer.appendChild(el);
+      } else {
+        // Existing tile — update position (triggers CSS transition = smooth slide)
+        el.style.left = x + 'px';
+        el.style.top  = y + 'px';
+        el.style.width = cellW + 'px';
+        el.style.height = cellW + 'px';
+        // Update value class and text if changed
+        const newClass = 'tile size-' + size + ' ' + this._tileClass(t.value);
+        if (el.className !== newClass) {
+          el.className = newClass;
+          el.textContent = t.value;
+          if (t.value >= 10000) el.style.fontSize = (size === 4 ? '22px' : size === 5 ? '18px' : '14px');
+          else if (t.value >= 1000) el.style.fontSize = (size === 4 ? '26px' : size === 5 ? '22px' : '16px');
+        }
+        // If this tile is the result of a merge, add merge animation
+        if (mergeIdSet.has(t.id)) {
+          el.classList.add('tile-merged');
+          // Restart animation by forcing reflow
+          void el.offsetWidth;
+          el.classList.remove('tile-merged');
+          void el.offsetWidth;
+          el.classList.add('tile-merged');
+        }
+      }
+    }
+
+    // Remove elements for tiles that no longer exist (merged away)
+    for (const [id, el] of Object.entries(this.tileElements)) {
+      if (!seen[id]) {
+        el.remove();
+        delete this.tileElements[id];
+      }
+    }
+
+    // Clean up old merged IDs from pool that weren't removed above
+    for (const id of mergedOldIds) {
+      if (this.tileElements[id] && !seen[id]) {
+        this.tileElements[id].remove();
+        delete this.tileElements[id];
+      }
+    }
+  }
+
+  _tileClass(value) {
+    if (value <= 2048) return 'tile-' + value;
+    return 'tile-super';
+  }
+
+  // ---- Input Handling ----
+  _bindInput() {
+    const container = this.$('#boardContainer');
+    let startX = 0, startY = 0, tracking = false;
+
+    container.addEventListener('touchstart', (e) => {
+      this.sound.init();
+      startX = e.touches[0].clientX;
+      startY = e.touches[0].clientY;
+      tracking = true;
+    }, { passive: true });
+
+    container.addEventListener('touchmove', (e) => {
+      if (!tracking) return;
+      const dx = e.touches[0].clientX - startX;
+      const dy = e.touches[0].clientY - startY;
+      // Prevent scroll if swiping on board
+      if (Math.abs(dx) > 10 || Math.abs(dy) > 10) {
+        e.preventDefault();
+      }
+    }, { passive: false });
+
+    container.addEventListener('touchend', (e) => {
+      if (!tracking) return;
+      tracking = false;
+      const dx = e.changedTouches[0].clientX - startX;
+      const dy = e.changedTouches[0].clientY - startY;
+      const threshold = 30;
+
+      if (Math.abs(dx) < threshold && Math.abs(dy) < threshold) return;
+
+      let direction;
+      if (Math.abs(dx) > Math.abs(dy)) {
+        direction = dx > 0 ? 'right' : 'left';
+      } else {
+        direction = dy > 0 ? 'down' : 'up';
+      }
+      this._doMove(direction);
+    });
+
+    // Keyboard support for desktop testing
+    document.addEventListener('keydown', (e) => {
+      const map = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right' };
+      if (map[e.key]) {
+        e.preventDefault();
+        this.sound.init();
+        this._doMove(map[e.key]);
+      }
+    });
+  }
+
+  // ---- Game Actions ----
+  _doMove(direction) {
+    if (this.engine.gameOver) return;
+    const result = this.engine.move(direction);
+
+    if (result.moved) {
+      // Sound
+      if (result.merges.length > 0) {
+        if (result.merges.length >= 3) {
+          this.sound.play('combo');
+          this._showCombo(result.merges.length);
+        } else {
+          this.sound.play('merge');
+        }
+        // Score popups
+        for (const merge of result.merges) {
+          this._showScorePopup(merge.value, merge.row, merge.col);
+        }
+      } else {
+        this.sound.play('move');
+      }
+
+      // Haptic (all moves, not just merges)
+      if (this.settings.get('hapticEnabled')) {
+        const count = result.merges.length;
+        if (count === 0) {
+          this._haptic(25);
+        } else if (count === 1) {
+          this._haptic(50);
+        } else if (count === 2) {
+          this._haptic([40, 30, 40]);
+        } else {
+          this._haptic([45, 25, 45, 25, 70]);
+        }
+      }
+
+      // Render
+      this._renderBoard();
+      this._updateScores();
+      this._updateStats();
+
+      // Auto-save
+      this._autoSave();
+
+      // Check win/lose
+      if (this.engine.hasWon && !this.engine.wonContinue) {
+        setTimeout(() => this._showWin(), 300);
+      } else if (this.engine.gameOver) {
+        setTimeout(() => this._showLose(), 400);
+      }
+    }
+  }
+
+  _undo() {
+    if (this.engine.undo()) {
+      this.sound.play('move');
+      this._renderBoard();
+      this._updateScores();
+      this._updateStats();
+      this._autoSave();
+    }
+  }
+
+  newGame(size) {
+    // Clear tile DOM pool
+    for (const el of Object.values(this.tileElements)) el.remove();
+    this.tileElements = {};
+    const s = size || this.engine.size;
+    this.engine.init(s);
+    this._buildBoardBg(s);
+    this._renderBoard();
+    this._updateScores();
+    this._updateStats();
+    this._updateModeBadge();
+    this._startTimer();
+    this._autoSave();
+    this._hideModals();
+  }
+
+  _showWin() {
+    this._pauseTimer();
+    this.$('#winModal').classList.remove('hidden');
+    this.sound.play('win');
+    this._haptic([60, 40, 60, 40, 120]);
+  }
+
+  _showLose() {
+    this._pauseTimer();
+    // Record game
+    this.stats.recordGame(this.engine, false);
+    this._updateScores();
+
+    const msg = this.engine.getHighestTile();
+    this.$('#loseMsg').textContent = `没有可移动的方块了 | 最高方块: ${msg}`;
+    this.$('#loseModal').classList.remove('hidden');
+    this.sound.play('lose');
+    this._haptic([80, 60, 80, 60, 200]);
+  }
+
+  // ---- Combo Effect ----
+  _showCombo(count) {
+    const now = Date.now();
+    if (now - this.lastComboToast < 500) return; // throttle
+    this.lastComboToast = now;
+
+    const toast = this.$('#comboToast');
+    const texts = { 3: '🔥 三连击！', 4: '💥 四连击！', 5: '⚡ 超级连击！' };
+    toast.textContent = texts[count] || `✨ ${count}连击！`;
+    toast.classList.remove('show', 'pop');
+    void toast.offsetWidth; // reflow
+    toast.classList.add('show');
+
+    setTimeout(() => {
+      toast.classList.add('pop');
+    }, 800);
+  }
+
+  _showScorePopup(value, row, col) {
+    if (!this.settings.get('scorePopupEnabled')) return;
+    const container = this.$('#boardContainer');
+    const size = this.engine.size;
+    const containerW = container.clientWidth;
+    if (containerW <= 0) return;
+    const gap = size === 4 ? (containerW > 400 ? 10 : 8) : size === 5 ? (containerW > 400 ? 8 : 6) : (containerW > 400 ? 6 : 4);
+    const padding = gap;
+    const cellW = (containerW - padding * 2 - gap * (size - 1)) / size;
+    const x = padding + col * (cellW + gap) + cellW / 2;
+    const y = padding + row * (cellW + gap);
+
+    const el = document.createElement('div');
+    el.className = 'score-popup';
+    el.textContent = '+' + value;
+    el.style.left = x + 'px';
+    el.style.top = y + 'px';
+    container.appendChild(el);
+
+    void el.offsetWidth;
+    el.classList.add('show');
+
+    setTimeout(() => {
+      el.classList.add('pop');
+      setTimeout(() => {
+        if (el.parentNode) el.parentNode.removeChild(el);
+      }, 400);
+    }, 600);
+  }
+
+  // ---- Update check ----
+  _checkForUpdate() {
+    const LOCAL_VERSION = parseInt(document.querySelector('meta[name="app-version"]')?.content || '1');
+    fetch('https://relaxed-moonbeam-5b41d2.netlify.app/version.json', { cache: 'no-cache' })
+      .then(r => r.json())
+      .then(data => {
+        if (data.version > LOCAL_VERSION) {
+          this._showUpdateBanner(data.url || 'https://relaxed-moonbeam-5b41d2.netlify.app');
+        }
+      })
+      .catch(() => { /* offline — ignore */ });
+  }
+
+  _showUpdateBanner(url) {
+    const oldBanner = document.querySelector('.update-banner');
+    if (oldBanner) oldBanner.remove();
+    const banner = document.createElement('div');
+    banner.className = 'update-banner';
+    banner.innerHTML = '<span>🔄 有新版本可用</span><button class="btn-update">更新</button>';
+    banner.querySelector('.btn-update').addEventListener('click', () => {
+      window.location.href = url;
+    });
+    document.body.appendChild(banner);
+    setTimeout(() => {
+      if (banner.parentNode) banner.parentNode.removeChild(banner);
+    }, 10000);
+  }
+
+  _showVersionToast() {
+    const VER = parseInt(document.querySelector('meta[name="app-version"]')?.content || '1');
+    const lastSeen = parseInt(localStorage.getItem('2048_lastVersion') || '0');
+    if (VER > lastSeen) {
+      const toast = document.createElement('div');
+      toast.className = 'version-toast';
+      toast.textContent = '✨ 已更新至 v' + VER;
+      document.body.appendChild(toast);
+      localStorage.setItem('2048_lastVersion', String(VER));
+      setTimeout(() => { if (toast.parentNode) toast.remove(); }, 2200);
+    }
+  }
+
+  // ---- Save / Load ----
+  _autoSave() {
+    const state = this.engine.getState();
+    this.saves.autoSave(state, this.currentTheme);
+  }
+
+  _checkAutoSave(defaultSize) {
+    if (this.saves.hasAutoSave()) {
+      this.$('#restoreModal').classList.remove('hidden');
+      return true;
+    } else {
+      // Start new game with default size
+      this.engine.init(defaultSize);
+      this._buildBoardBg(defaultSize);
+      this._renderBoard();
+      return false;
+    }
+  }
+
+  _showSaveModal() {
+    const slots = this.saves.getAllSlots();
+    const container = this.$('#saveSlots');
+    container.innerHTML = '';
+
+    for (const slot of slots) {
+      const div = document.createElement('div');
+      div.className = 'save-slot';
+      if (slot.empty) {
+        div.innerHTML = `
+          <div class="info"><span class="empty-slot">空存档槽 #${slot.id + 1}</span></div>
+          <div class="actions">
+            <button class="btn-sm save" data-action="save" data-slot="${slot.id}">💾 保存</button>
+          </div>`;
+      } else {
+        const d = new Date(slot.timestamp);
+        const dateStr = `${d.getMonth() + 1}/${d.getDate()} ${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')}`;
+        div.innerHTML = `
+          <div class="info">
+            <div class="name">${this._escHtml(slot.name)}</div>
+            <div class="meta">分数: ${slot.state.score} | ${slot.state.size}×${slot.state.size} | ${dateStr}</div>
+          </div>
+          <div class="actions">
+            <button class="btn-sm load" data-action="load" data-slot="${slot.id}">📂 读取</button>
+            <button class="btn-sm save" data-action="save" data-slot="${slot.id}">💾 覆盖</button>
+            <button class="btn-sm delete" data-action="delete" data-slot="${slot.id}">🗑</button>
+          </div>`;
+      }
+      container.appendChild(div);
+    }
+
+    // Bind slot actions
+    container.querySelectorAll('.btn-sm').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const action = btn.dataset.action;
+        const slotId = parseInt(btn.dataset.slot);
+        if (action === 'save') {
+          const name = `存档 ${slotId + 1}`;
+          this.saves.manualSave(slotId, this.engine.getState(), this.currentTheme, name);
+          this._showSaveModal(); // refresh
+        } else if (action === 'load') {
+          const save = this.saves.loadSlot(slotId);
+          if (save) {
+            this.engine.restoreState({ ...save.state, elapsedTime: save.state.elapsedTime || 0 });
+            if (save.theme) {
+              this.currentTheme = save.theme;
+              document.documentElement.setAttribute('data-theme', this.currentTheme);
+              this.settings.set('theme', this.currentTheme);
+            }
+            this._buildBoardBg(this.engine.size);
+            this._renderBoard();
+            this._updateScores();
+            this._updateStats();
+            this._updateModeBadge();
+            this._startTimer();
+            this._hideModals();
+            this._syncSettingsPanel();
+          }
+        } else if (action === 'delete') {
+          this.saves.deleteSlot(slotId);
+          this._showSaveModal(); // refresh
+        }
+      });
+    });
+
+    this.$('#saveModal').classList.remove('hidden');
+    this._pauseTimer();
+  }
+
+  // ---- History ----
+  _showHistory() {
+    const history = this.stats.getHistory();
+    const container = this.$('#historyList');
+    if (history.length === 0) {
+      container.innerHTML = '<div style="text-align:center;opacity:.5;padding:20px">暂无历史记录</div>';
+    } else {
+      container.innerHTML = history.map(h => {
+        const d = new Date(h.date);
+        const dateStr = `${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+        const dur = this._formatTime(h.duration);
+        const wonClass = h.won ? ' won' : '';
+        return `<div class="history-item${wonClass}">
+          <div>
+            <span class="h-score">${h.score}</span>
+            <span style="font-size:11px;opacity:.6;margin-left:4px">${h.size}×${h.size}</span>
+            ${h.won ? '<span style="font-size:11px;color:#4caf50"> 🏆</span>' : ''}
+          </div>
+          <div class="h-meta">
+            <div>最高: ${h.highestTile} | ${h.steps}步</div>
+            <div>⏱ ${dur} | ${dateStr}</div>
+          </div>
+        </div>`;
+      }).join('');
+    }
+    this.$('#historyModal').classList.remove('hidden');
+    this._pauseTimer();
+  }
+
+  // ---- Settings ----
+  _syncSettingsPanel() {
+    const cfg = this.settings.getAll();
+    // Theme options
+    this.$$('.theme-option').forEach(opt => {
+      opt.classList.toggle('active', opt.dataset.theme === this.currentTheme);
+    });
+    // Toggles
+    this.$('#toggleSound').classList.toggle('on', cfg.soundEnabled);
+    this.$('#toggleAnim').classList.toggle('on', cfg.animationEnabled);
+    this.$('#toggleScorePopup').classList.toggle('on', cfg.scorePopupEnabled);
+    this.$('#toggleHaptic').classList.toggle('on', cfg.hapticEnabled);
+    // Mode buttons
+    const set4 = this.$('#setMode4');
+    const set5 = this.$('#setMode5');
+    const set6 = this.$('#setMode6');
+    set4.style.background = cfg.gridSize === 4 ? 'var(--btn-bg)' : '';
+    set4.style.color = cfg.gridSize === 4 ? 'var(--btn-text)' : '';
+    set5.style.background = cfg.gridSize === 5 ? 'var(--btn-bg)' : '';
+    set5.style.color = cfg.gridSize === 5 ? 'var(--btn-text)' : '';
+    set6.style.background = cfg.gridSize === 6 ? 'var(--btn-bg)' : '';
+    set6.style.color = cfg.gridSize === 6 ? 'var(--btn-text)' : '';
+  }
+
+  _openSettings() {
+    this._syncSettingsPanel();
+    this.$('#settingsPanel').classList.add('open');
+    this.$('#settingsBackdrop').classList.add('open');
+    this._pauseTimer();
+  }
+
+  _closeSettings() {
+    this.$('#settingsPanel').classList.remove('open');
+    this.$('#settingsBackdrop').classList.remove('open');
+    this._resumeTimer();
+  }
+
+  _toggleSetting(key) {
+    const current = this.settings.get(key);
+    this.settings.set(key, !current);
+    if (key === 'soundEnabled') {
+      this.sound.setEnabled(!current);
+    }
+    if (key === 'animationEnabled') {
+      document.body.classList.toggle('no-anim', current); // current is old value
+    }
+    this._syncSettingsPanel();
+  }
+
+  // ---- UI Update Helpers ----
+  _updateScores() {
+    const statsData = this.stats.getStats();
+    this.$('#curScore').textContent = this.engine.score;
+    this.$('#highScore').textContent = Math.max(statsData.highScore, this.engine.score);
+    const ht = Math.max(statsData.highestTile, this.engine.getHighestTile());
+    this.$('#highestTile').textContent = ht > 0 ? ht : '-';
+  }
+
+  _updateStats() {
+    this.$('#stepCount').textContent = this.engine.steps;
+    this._updateTimerDisplay();
+  }
+
+  _updateTimerDisplay() {
+    const ms = this.engine.getElapsedMs();
+    this.$('#timeDisplay').textContent = this._formatTime(ms);
+  }
+
+  _updateModeBadge() {
+    this.$('#modeBadge').textContent = this.engine.size + '×' + this.engine.size;
+  }
+
+  _formatTime(ms) {
+    const totalSec = Math.floor(ms / 1000);
+    const min = Math.floor(totalSec / 60);
+    const sec = totalSec % 60;
+    return String(min).padStart(2, '0') + ':' + String(sec).padStart(2, '0');
+  }
+
+  _startTimer() {
+    this._stopTimer();
+    this.isPaused = false;
+    this.timerInterval = setInterval(() => this._updateTimerDisplay(), 500);
+  }
+
+  _stopTimer() {
+    if (this.timerInterval) {
+      clearInterval(this.timerInterval);
+      this.timerInterval = null;
+    }
+  }
+
+  _pauseTimer() {
+    this.isPaused = true;
+    // Freeze elapsed time
+    this.engine.elapsedTime = this.engine.getElapsedMs();
+    this.engine.startTime = Date.now();
+    this._stopTimer();
+  }
+
+  _resumeTimer() {
+    if (!this.isPaused) return;
+    this.isPaused = false;
+    this.engine.startTime = Date.now();
+    this._startTimer();
+  }
+
+  _hideModals() {
+    this.$$('.modal-overlay').forEach(m => m.classList.add('hidden'));
+    this._closeSettings();
+    if (!this.engine.gameOver) this._resumeTimer();
+  }
+
+  _escHtml(str) {
+    const div = document.createElement('div');
+    div.textContent = str;
+    return div.innerHTML;
+  }
+
+  _haptic(msOrPattern) {
+    if (!this.settings.get('hapticEnabled')) return;
+    // Capacitor Haptics (APK) — native Android vibration
+    try {
+      const cap = window.Capacitor;
+      if (cap && cap.Plugins && cap.Plugins.Haptics) {
+        const haptics = cap.Plugins.Haptics;
+        // Prefer impact() for simple feedback, vibrate() for custom duration
+        const duration = Array.isArray(msOrPattern)
+          ? msOrPattern.reduce((a, b) => a + b, 0)
+          : msOrPattern;
+        if (haptics.vibrate) {
+          haptics.vibrate({ duration: Math.min(duration, 5000) });
+        } else if (haptics.impact) {
+          const style = duration <= 30 ? 'LIGHT' : duration <= 60 ? 'MEDIUM' : 'HEAVY';
+          haptics.impact({ style });
+        }
+        return;
+      }
+    } catch(e) { /* Capacitor not available, try browser fallback */ }
+    // Browser fallback
+    if (navigator.vibrate) {
+      navigator.vibrate(msOrPattern);
+    }
+  }
+
+  // ---- Button Bindings ----
+  _bindButtons() {
+    // New game
+    this.$('#btnNewGame').addEventListener('click', () => {
+      this.sound.init();
+      this.newGame();
+    });
+
+    // Undo
+    this.$('#btnUndo').addEventListener('click', () => {
+      this.sound.init();
+      this._undo();
+    });
+
+    // Save modal
+    this.$('#btnSave').addEventListener('click', () => {
+      this.sound.init();
+      this._showSaveModal();
+    });
+    this.$('#btnSaveClose').addEventListener('click', () => {
+      this._hideModals();
+    });
+
+    // Theme quick switch
+    this.$('#btnTheme').addEventListener('click', () => {
+      this.sound.init();
+      const themes = ['classic', 'dark', 'minimal', 'huawei'];
+      const idx = themes.indexOf(this.currentTheme);
+      this.currentTheme = themes[(idx + 1) % themes.length];
+      document.documentElement.setAttribute('data-theme', this.currentTheme);
+      this.settings.set('theme', this.currentTheme);
+      this._syncSettingsPanel();
+    });
+
+    // History
+    this.$('#btnHistory').addEventListener('click', () => {
+      this.sound.init();
+      this._showHistory();
+    });
+    this.$('#btnHistoryClose').addEventListener('click', () => {
+      this._hideModals();
+    });
+
+    // Settings
+    this.$('#btnSettings').addEventListener('click', () => {
+      this.sound.init();
+      this._openSettings();
+    });
+    this.$('#settingsBackdrop').addEventListener('click', () => {
+      this._closeSettings();
+    });
+
+    // Toggles
+    this.$('#toggleSound').addEventListener('click', () => {
+      this.sound.init();
+      this._toggleSetting('soundEnabled');
+    });
+    this.$('#toggleAnim').addEventListener('click', () => {
+      this._toggleSetting('animationEnabled');
+    });
+    this.$('#toggleScorePopup').addEventListener('click', () => {
+      this._toggleSetting('scorePopupEnabled');
+    });
+    this.$('#toggleHaptic').addEventListener('click', () => {
+      this._toggleSetting('hapticEnabled');
+    });
+
+    // Check update button
+    this.$('#btnCheckUpdate').addEventListener('click', () => {
+      const status = this.$('#updateStatus');
+      status.textContent = '⏳ 检测中...';
+      fetch('https://relaxed-moonbeam-5b41d2.netlify.app/version.json', { cache: 'no-cache' })
+        .then(r => r.json())
+        .then(data => {
+          const local = parseInt(document.querySelector('meta[name="app-version"]')?.content || '1');
+          if (data.version > local) {
+            status.textContent = '🔄 发现新版本 v' + data.version + '，正在刷新...';
+            setTimeout(() => { window.location.href = data.url || 'https://relaxed-moonbeam-5b41d2.netlify.app'; }, 800);
+          } else {
+            status.textContent = '✅ 已是最新版本 v' + local;
+            setTimeout(() => { status.textContent = ''; }, 2500);
+          }
+        })
+        .catch(() => {
+          status.textContent = '⚠ 无法连接，请检查网络';
+          setTimeout(() => { status.textContent = ''; }, 2500);
+        });
+    });
+
+    // Theme options
+    this.$$('.theme-option').forEach(opt => {
+      opt.addEventListener('click', () => {
+        this.currentTheme = opt.dataset.theme;
+        document.documentElement.setAttribute('data-theme', this.currentTheme);
+        this.settings.set('theme', this.currentTheme);
+        this._syncSettingsPanel();
+      });
+    });
+
+    // Mode switches
+    const doSetMode = (size) => {
+      if (this.engine.size !== size && this.engine.steps > 0) {
+        if (!confirm('切换模式将开始新游戏，确定吗？')) return;
+      }
+      if (this.engine.size === size && this.engine.steps > 0) {
+        this._syncSettingsPanel();
+        this._closeSettings();
+        return;
+      }
+      this.engine.init(size);
+      this.settings.set('gridSize', size);
+      this._buildBoardBg(size);
+      this._renderBoard();
+      this._updateScores();
+      this._updateStats();
+      this._updateModeBadge();
+      this._startTimer();
+      this._autoSave();
+      this._syncSettingsPanel();
+      this._closeSettings();
+    };
+    this.$('#setMode4').addEventListener('click', () => doSetMode(4));
+    this.$('#setMode5').addEventListener('click', () => doSetMode(5));
+    this.$('#setMode6').addEventListener('click', () => doSetMode(6));
+
+    // Win dialog
+    this.$('#btnWinContinue').addEventListener('click', () => {
+      this.engine.wonContinue = true;
+      this.engine.gameOver = false;
+      this._hideModals();
+      this._resumeTimer();
+    });
+    this.$('#btnWinEnd').addEventListener('click', () => {
+      this.stats.recordGame(this.engine, true);
+      this._updateScores();
+      this.engine.gameOver = true;
+      this._hideModals();
+    });
+
+    // Lose dialog
+    this.$('#btnLoseRetry').addEventListener('click', () => {
+      this.newGame(this.engine.size);
+    });
+
+    // Restore dialog
+    this.$('#btnRestoreYes').addEventListener('click', () => {
+      const save = this.saves.getAutoSave();
+      if (save) {
+        this.engine.restoreState({ ...save.state, elapsedTime: save.state.elapsedTime || 0 });
+        if (save.theme) {
+          this.currentTheme = save.theme;
+          document.documentElement.setAttribute('data-theme', this.currentTheme);
+          this.settings.set('theme', this.currentTheme);
+        }
+        this._buildBoardBg(this.engine.size);
+        this._renderBoard();
+        this._updateScores();
+        this._updateStats();
+        this._updateModeBadge();
+        this._startTimer();
+        this._syncSettingsPanel();
+      }
+      this.$('#restoreModal').classList.add('hidden');
+    });
+    this.$('#btnRestoreNo').addEventListener('click', () => {
+      this.saves.deleteSlot(0);
+      this.engine.init(this.settings.get('gridSize'));
+      this._buildBoardBg(this.engine.size);
+      this._renderBoard();
+      this._updateModeBadge();
+      this._startTimer();
+      this.$('#restoreModal').classList.add('hidden');
+    });
+
+    // Close modals on overlay click
+    this.$$('.modal-overlay').forEach(overlay => {
+      overlay.addEventListener('click', (e) => {
+        if (e.target === overlay) {
+          // Don't close restore/win/lose modals by clicking overlay
+          if (overlay.id === 'restoreModal' || overlay.id === 'winModal' || overlay.id === 'loseModal') return;
+          overlay.classList.add('hidden');
+          this._resumeTimer();
+        }
+      });
+    });
+
+    // Initial auto-save after first interaction
+    const doInitSave = () => {
+      if (!this.$('#restoreModal').classList.contains('hidden')) return;
+      this._autoSave();
+    };
+    document.addEventListener('touchstart', doInitSave, { once: true });
+    document.addEventListener('click', doInitSave, { once: true });
+  }
+}
+
+// ============ BOOT ============
+document.addEventListener('DOMContentLoaded', () => {
+  window.gameApp = new App();
+});
+
+// ============ SERVICE WORKER ============
+if ('serviceWorker' in navigator && location.protocol === 'https:') {
+  navigator.serviceWorker.register('sw.js')
+    .then(reg => {
+      // 检测到新 SW 已安装等待激活 → 提示用户刷新
+      reg.addEventListener('updatefound', () => {
+        const newSW = reg.installing;
+        if (!newSW) return;
+        newSW.addEventListener('statechange', () => {
+          if (newSW.state === 'installed' && navigator.serviceWorker.controller) {
+            // 新 SW 已就绪，弹 toast 提示
+            const toast = document.createElement('div');
+            toast.className = 'version-toast';
+            toast.textContent = '🔄 新版本已就绪，刷新后生效';
+            toast.style.animation = 'toastIn .4s ease';
+            document.body.appendChild(toast);
+            toast.addEventListener('click', () => { location.reload(); });
+            toast.style.pointerEvents = 'auto';
+            toast.style.cursor = 'pointer';
+            setTimeout(() => { if (toast.parentNode) toast.remove(); }, 5000);
+          }
+        });
+      });
+      // 每次打开时主动检查 SW 更新
+      reg.update().catch(() => {});
+    })
+    .catch(() => {});
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,19 @@
+{
+  "name": "game2048",
+  "version": "1.0.0",
+  "description": "2048 经典益智游戏 - 华为手机版",
+  "private": true,
+  "scripts": {
+    "copy": "npx cap copy",
+    "sync": "npx cap sync",
+    "open:android": "npx cap open android",
+    "build:debug": "cd android && gradlew assembleDebug",
+    "build:release": "cd android && gradlew assembleRelease"
+  },
+  "dependencies": {
+    "@capacitor/android": "^6.0.0",
+    "@capacitor/cli": "^6.0.0",
+    "@capacitor/core": "^6.0.0",
+    "@capacitor/haptics": "^6.0.2"
+  }
+}

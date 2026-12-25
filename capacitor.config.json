@@ -1,0 +1,12 @@
+{
+  "appId": "com.game2048.huawei",
+  "appName": "2048",
+  "webDir": "www",
+  "bundledWebRuntime": false,
+  "server": {
+    "androidScheme": "https"
+  },
+  "android": {
+    "adjustMarginsForEdgeToEdge": "auto"
+  }
+}
