@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="theme-color" content="#faf8ef">
 <link rel="manifest" href="manifest.json">
-<meta name="app-version" content="4">
+<meta name="app-version" content="1.1.0">
 <title>2048</title>
 <style>
 /* ============ RESET & BASE ============ */
@@ -155,6 +155,11 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Micr
 /* Update banner */
 .update-banner{position:fixed;bottom:0;left:0;right:0;background:var(--modal-bg);border-top:2px solid #4caf50;padding:12px 16px;z-index:60;display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:14px;color:var(--text);box-shadow:0 -2px 12px rgba(0,0,0,.12);animation:slideUp .3s ease}
 .update-banner .btn-update{padding:8px 20px;border:none;border-radius:8px;background:#4caf50;color:#fff;font-weight:700;font-size:13px;cursor:pointer;flex-shrink:0}
+
+/* Version toast */
+.version-toast{position:fixed;top:18px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.82);color:#fff;border-radius:20px;padding:10px 20px;font-size:13px;font-weight:600;z-index:200;pointer-events:none;white-space:nowrap;letter-spacing:.5px;animation:toastIn .4s ease,toastOut .35s 1.6s ease forwards}
+@keyframes toastIn{from{opacity:0;transform:translateX(-50%) translateY(-12px)}to{opacity:1;transform:translateX(-50%) translateY(0)}}
+@keyframes toastOut{from{opacity:1}to{opacity:0}}
 
 /* ============ ANIMATIONS ============ */
 /* Tile slide: transition on left/top (GPU-composited on modern browsers) */
@@ -351,6 +356,10 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Micr
       <span class="t-label">📳 震动反馈</span>
       <div class="toggle-switch on" id="toggleHaptic"></div>
     </div>
+  </div>
+  <div class="setting-group">
+    <button class="btn btn-secondary" id="btnCheckUpdate" style="width:100%;padding:10px">🔄 检查更新</button>
+    <div id="updateStatus" style="font-size:12px;opacity:.6;margin-top:6px;text-align:center"></div>
   </div>
   <div class="settings-footer">凡凡最可爱</div>
 </div>
@@ -824,7 +833,7 @@ class StatsTracker {
     if (won) stats.totalWins++;
 
     const score = state.score;
-    const highestTile = state.gameOver ? state.getHighestTile() : state.getHighestTile();
+    const highestTile = state.getHighestTile();
     const duration = state.elapsedTime || state.getElapsedMs();
 
     if (score > stats.highScore) stats.highScore = score;
@@ -895,6 +904,7 @@ class App {
     this.stats = new StatsTracker();
     this.settings = new SettingsManager();
     this.tileElements = {};    // DOM pool keyed by tile ID
+    this._haptics = null;     // Capacitor haptics plugin (APK only)
 
     this.currentTheme = 'classic';
     this.timerInterval = null;
@@ -941,6 +951,9 @@ class App {
 
     // Sync settings panel
     this._syncSettingsPanel();
+
+    // Version toast (show immediately if just updated)
+    this._showVersionToast();
 
     // Check for update after startup (don't block)
     setTimeout(() => this._checkForUpdate(), 3000);
@@ -1004,6 +1017,7 @@ class App {
         // Adjust font for large numbers
         if (t.value >= 10000) el.style.fontSize = (size === 4 ? '22px' : size === 5 ? '18px' : '14px');
         else if (t.value >= 1000) el.style.fontSize = (size === 4 ? '26px' : size === 5 ? '22px' : '16px');
+        else el.style.fontSize = '';
 
         this.tileElements[t.id] = el;
         layer.appendChild(el);
@@ -1120,15 +1134,26 @@ class App {
         } else {
           this.sound.play('merge');
         }
-        // Score popups & haptic
+        // Score popups
         for (const merge of result.merges) {
           this._showScorePopup(merge.value, merge.row, merge.col);
         }
-        if (this.settings.get('hapticEnabled') && navigator.vibrate) {
-          navigator.vibrate(result.merges.length >= 3 ? [10, 20, 10] : 15);
-        }
       } else {
         this.sound.play('move');
+      }
+
+      // Haptic (all moves, not just merges)
+      if (this.settings.get('hapticEnabled')) {
+        const count = result.merges.length;
+        if (count === 0) {
+          this._haptic(25);
+        } else if (count === 1) {
+          this._haptic(50);
+        } else if (count === 2) {
+          this._haptic([40, 30, 40]);
+        } else {
+          this._haptic([45, 25, 45, 25, 70]);
+        }
       }
 
       // Render
@@ -1177,6 +1202,8 @@ class App {
   _showWin() {
     this._pauseTimer();
     this.$('#winModal').classList.remove('hidden');
+    this.sound.play('win');
+    this._haptic([60, 40, 60, 40, 120]);
   }
 
   _showLose() {
@@ -1189,6 +1216,7 @@ class App {
     this.$('#loseMsg').textContent = `没有可移动的方块了 | 最高方块: ${msg}`;
     this.$('#loseModal').classList.remove('hidden');
     this.sound.play('lose');
+    this._haptic([80, 60, 80, 60, 200]);
   }
 
   // ---- Combo Effect ----
@@ -1239,32 +1267,86 @@ class App {
     }, 600);
   }
 
-  // ---- Update check ----
-  _checkForUpdate() {
-    const LOCAL_VERSION = parseInt(document.querySelector('meta[name="app-version"]')?.content || '1');
-    fetch('https://relaxed-moonbeam-5b41d2.netlify.app/version.json', { cache: 'no-cache' })
-      .then(r => r.json())
-      .then(data => {
-        if (data.version > LOCAL_VERSION) {
-          this._showUpdateBanner(data.url || 'https://relaxed-moonbeam-5b41d2.netlify.app');
-        }
-      })
-      .catch(() => { /* offline — ignore */ });
+  // ---- Update check (GitHub Releases) ----
+  _getLocalVersion() {
+    return (document.querySelector('meta[name="app-version"]')?.content || '1.0.0').replace(/^v/i, '').trim();
   }
 
-  _showUpdateBanner(url) {
+  _compareVersions(a, b) {
+    const pa = String(a).replace(/^v/i, '').split('.').map(n => parseInt(n, 10) || 0);
+    const pb = String(b).replace(/^v/i, '').split('.').map(n => parseInt(n, 10) || 0);
+    const len = Math.max(pa.length, pb.length);
+    for (let i = 0; i < len; i++) {
+      const diff = (pa[i] || 0) - (pb[i] || 0);
+      if (diff !== 0) return diff;
+    }
+    return 0;
+  }
+
+  _fetchLatestRelease() {
+    const REPO = 'TDDZ-create/2048-game';
+    return fetch(`https://api.github.com/repos/${REPO}/releases/latest`, {
+      cache: 'no-cache',
+      headers: { 'Accept': 'application/vnd.github+json' }
+    })
+      .then(r => {
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        return r.json();
+      })
+      .then(data => {
+        const version = (data.tag_name || '').replace(/^v/i, '').trim();
+        const apkAsset = (data.assets || []).find(a => a.name && a.name.toLowerCase().endsWith('.apk'));
+        const url = (apkAsset && apkAsset.browser_download_url) || data.html_url || `https://github.com/${REPO}/releases/latest`;
+        return { version, url, isApk: Boolean(apkAsset) };
+      });
+  }
+
+  _openDownloadUrl(url) {
+    const win = window.open(url, '_blank', 'noopener');
+    if (!win) {
+      window.location.href = url;
+    }
+  }
+
+  _checkForUpdate() {
+    const localVer = this._getLocalVersion();
+    this._fetchLatestRelease()
+      .then(release => {
+        if (release.version && this._compareVersions(release.version, localVer) > 0) {
+          this._showUpdateBanner(release.version, release.url);
+        }
+      })
+      .catch(() => { /* offline or rate-limited — ignore */ });
+  }
+
+  _showUpdateBanner(version, url) {
     const oldBanner = document.querySelector('.update-banner');
     if (oldBanner) oldBanner.remove();
     const banner = document.createElement('div');
     banner.className = 'update-banner';
-    banner.innerHTML = '<span>🔄 有新版本可用</span><button class="btn-update">更新</button>';
+    banner.innerHTML = `<span>🔄 发现新版本 v${this._esc(version)}</span><button class="btn-update">下载安装</button>`;
     banner.querySelector('.btn-update').addEventListener('click', () => {
-      window.location.href = url;
+      this._openDownloadUrl(url);
     });
     document.body.appendChild(banner);
     setTimeout(() => {
       if (banner.parentNode) banner.parentNode.removeChild(banner);
-    }, 10000);
+    }, 15000);
+  }
+
+  _showVersionToast() {
+    const ver = this._getLocalVersion();
+    const lastSeen = localStorage.getItem('2048_lastVersion') || '';
+    if (lastSeen !== ver) {
+      if (lastSeen) {
+        const toast = document.createElement('div');
+        toast.className = 'version-toast';
+        toast.textContent = '✨ 已更新至 v' + ver;
+        document.body.appendChild(toast);
+        setTimeout(() => { if (toast.parentNode) toast.remove(); }, 2200);
+      }
+      localStorage.setItem('2048_lastVersion', ver);
+    }
   }
 
   // ---- Save / Load ----
@@ -1381,6 +1463,7 @@ class App {
       }).join('');
     }
     this.$('#historyModal').classList.remove('hidden');
+    this._pauseTimer();
   }
 
   // ---- Settings ----
@@ -1493,13 +1576,39 @@ class App {
   _hideModals() {
     this.$$('.modal-overlay').forEach(m => m.classList.add('hidden'));
     this._closeSettings();
-    this._resumeTimer();
+    if (!this.engine.gameOver) this._resumeTimer();
   }
 
   _escHtml(str) {
     const div = document.createElement('div');
     div.textContent = str;
     return div.innerHTML;
+  }
+
+  _haptic(msOrPattern) {
+    if (!this.settings.get('hapticEnabled')) return;
+    // Capacitor Haptics (APK) — native Android vibration
+    try {
+      const cap = window.Capacitor;
+      if (cap && cap.Plugins && cap.Plugins.Haptics) {
+        const haptics = cap.Plugins.Haptics;
+        // Prefer impact() for simple feedback, vibrate() for custom duration
+        const duration = Array.isArray(msOrPattern)
+          ? msOrPattern.reduce((a, b) => a + b, 0)
+          : msOrPattern;
+        if (haptics.vibrate) {
+          haptics.vibrate({ duration: Math.min(duration, 5000) });
+        } else if (haptics.impact) {
+          const style = duration <= 30 ? 'LIGHT' : duration <= 60 ? 'MEDIUM' : 'HEAVY';
+          haptics.impact({ style });
+        }
+        return;
+      }
+    } catch(e) { /* Capacitor not available, try browser fallback */ }
+    // Browser fallback
+    if (navigator.vibrate) {
+      navigator.vibrate(msOrPattern);
+    }
   }
 
   // ---- Button Bindings ----
@@ -1569,6 +1678,28 @@ class App {
       this._toggleSetting('hapticEnabled');
     });
 
+    // Check update button
+    this.$('#btnCheckUpdate').addEventListener('click', () => {
+      const status = this.$('#updateStatus');
+      const localVer = this._getLocalVersion();
+      status.textContent = '⏳ 正在检查 GitHub 更新...';
+      this._fetchLatestRelease()
+        .then(release => {
+          if (release.version && this._compareVersions(release.version, localVer) > 0) {
+            status.textContent = `🔄 发现新版本 v${release.version}，正在打开下载...`;
+            this._showUpdateBanner(release.version, release.url);
+            setTimeout(() => { this._openDownloadUrl(release.url); }, 600);
+          } else {
+            status.textContent = `✅ 已是最新版本 v${localVer}`;
+            setTimeout(() => { status.textContent = ''; }, 2500);
+          }
+        })
+        .catch(() => {
+          status.textContent = '⚠ 无法连接 GitHub，请检查网络';
+          setTimeout(() => { status.textContent = ''; }, 2500);
+        });
+    });
+
     // Theme options
     this.$$('.theme-option').forEach(opt => {
       opt.addEventListener('click', () => {
@@ -1580,61 +1711,30 @@ class App {
     });
 
     // Mode switches
-    this.$('#setMode4').addEventListener('click', () => {
-      if (this.engine.size !== 4 && this.engine.steps > 0) {
+    const doSetMode = (size) => {
+      if (this.engine.size !== size && this.engine.steps > 0) {
         if (!confirm('切换模式将开始新游戏，确定吗？')) return;
       }
-      if (this.engine.size !== 4 || this.engine.steps === 0) {
-        this.engine.init(4);
-        this.settings.set('gridSize', 4);
-        this._buildBoardBg(4);
-        this._renderBoard();
-        this._updateScores();
-        this._updateStats();
-        this._updateModeBadge();
-        this._startTimer();
-        this._autoSave();
+      if (this.engine.size === size && this.engine.steps > 0) {
+        this._syncSettingsPanel();
+        this._closeSettings();
+        return;
       }
+      this.engine.init(size);
+      this.settings.set('gridSize', size);
+      this._buildBoardBg(size);
+      this._renderBoard();
+      this._updateScores();
+      this._updateStats();
+      this._updateModeBadge();
+      this._startTimer();
+      this._autoSave();
       this._syncSettingsPanel();
       this._closeSettings();
-    });
-    this.$('#setMode5').addEventListener('click', () => {
-      if (this.engine.size !== 5 && this.engine.steps > 0) {
-        if (!confirm('切换模式将开始新游戏，确定吗？')) return;
-      }
-      if (this.engine.size !== 5 || this.engine.steps === 0) {
-        this.engine.init(5);
-        this.settings.set('gridSize', 5);
-        this._buildBoardBg(5);
-        this._renderBoard();
-        this._updateScores();
-        this._updateStats();
-        this._updateModeBadge();
-        this._startTimer();
-        this._autoSave();
-      }
-      this._syncSettingsPanel();
-      this._closeSettings();
-    });
-
-    this.$('#setMode6').addEventListener('click', () => {
-      if (this.engine.size !== 6 && this.engine.steps > 0) {
-        if (!confirm('切换模式将开始新游戏，确定吗？')) return;
-      }
-      if (this.engine.size !== 6 || this.engine.steps === 0) {
-        this.engine.init(6);
-        this.settings.set('gridSize', 6);
-        this._buildBoardBg(6);
-        this._renderBoard();
-        this._updateScores();
-        this._updateStats();
-        this._updateModeBadge();
-        this._startTimer();
-        this._autoSave();
-      }
-      this._syncSettingsPanel();
-      this._closeSettings();
-    });
+    };
+    this.$('#setMode4').addEventListener('click', () => doSetMode(4));
+    this.$('#setMode5').addEventListener('click', () => doSetMode(5));
+    this.$('#setMode6').addEventListener('click', () => doSetMode(6));
 
     // Win dialog
     this.$('#btnWinContinue').addEventListener('click', () => {
@@ -1721,7 +1821,31 @@ document.addEventListener('DOMContentLoaded', () => {
 
 // ============ SERVICE WORKER ============
 if ('serviceWorker' in navigator && location.protocol === 'https:') {
-  navigator.serviceWorker.register('sw.js').catch(() => {});
+  navigator.serviceWorker.register('sw.js')
+    .then(reg => {
+      // 检测到新 SW 已安装等待激活 → 提示用户刷新
+      reg.addEventListener('updatefound', () => {
+        const newSW = reg.installing;
+        if (!newSW) return;
+        newSW.addEventListener('statechange', () => {
+          if (newSW.state === 'installed' && navigator.serviceWorker.controller) {
+            // 新 SW 已就绪，弹 toast 提示
+            const toast = document.createElement('div');
+            toast.className = 'version-toast';
+            toast.textContent = '🔄 新版本已就绪，刷新后生效';
+            toast.style.animation = 'toastIn .4s ease';
+            document.body.appendChild(toast);
+            toast.addEventListener('click', () => { location.reload(); });
+            toast.style.pointerEvents = 'auto';
+            toast.style.cursor = 'pointer';
+            setTimeout(() => { if (toast.parentNode) toast.remove(); }, 5000);
+          }
+        });
+      });
+      // 每次打开时主动检查 SW 更新
+      reg.update().catch(() => {});
+    })
+    .catch(() => {});
 }
 </script>
 </body>

@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="theme-color" content="#faf8ef">
 <link rel="manifest" href="manifest.json">
-<meta name="app-version" content="4">
+<meta name="app-version" content="1.1.0">
 <title>2048</title>
 <style>
 /* ============ RESET & BASE ============ */
@@ -1267,44 +1267,85 @@ class App {
     }, 600);
   }
 
-  // ---- Update check ----
-  _checkForUpdate() {
-    const LOCAL_VERSION = parseInt(document.querySelector('meta[name="app-version"]')?.content || '1');
-    fetch('https://relaxed-moonbeam-5b41d2.netlify.app/version.json', { cache: 'no-cache' })
-      .then(r => r.json())
-      .then(data => {
-        if (data.version > LOCAL_VERSION) {
-          this._showUpdateBanner(data.url || 'https://relaxed-moonbeam-5b41d2.netlify.app');
-        }
-      })
-      .catch(() => { /* offline — ignore */ });
+  // ---- Update check (GitHub Releases) ----
+  _getLocalVersion() {
+    return (document.querySelector('meta[name="app-version"]')?.content || '1.0.0').replace(/^v/i, '').trim();
   }
 
-  _showUpdateBanner(url) {
+  _compareVersions(a, b) {
+    const pa = String(a).replace(/^v/i, '').split('.').map(n => parseInt(n, 10) || 0);
+    const pb = String(b).replace(/^v/i, '').split('.').map(n => parseInt(n, 10) || 0);
+    const len = Math.max(pa.length, pb.length);
+    for (let i = 0; i < len; i++) {
+      const diff = (pa[i] || 0) - (pb[i] || 0);
+      if (diff !== 0) return diff;
+    }
+    return 0;
+  }
+
+  _fetchLatestRelease() {
+    const REPO = 'TDDZ-create/2048-game';
+    return fetch(`https://api.github.com/repos/${REPO}/releases/latest`, {
+      cache: 'no-cache',
+      headers: { 'Accept': 'application/vnd.github+json' }
+    })
+      .then(r => {
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        return r.json();
+      })
+      .then(data => {
+        const version = (data.tag_name || '').replace(/^v/i, '').trim();
+        const apkAsset = (data.assets || []).find(a => a.name && a.name.toLowerCase().endsWith('.apk'));
+        const url = (apkAsset && apkAsset.browser_download_url) || data.html_url || `https://github.com/${REPO}/releases/latest`;
+        return { version, url, isApk: Boolean(apkAsset) };
+      });
+  }
+
+  _openDownloadUrl(url) {
+    const win = window.open(url, '_blank', 'noopener');
+    if (!win) {
+      window.location.href = url;
+    }
+  }
+
+  _checkForUpdate() {
+    const localVer = this._getLocalVersion();
+    this._fetchLatestRelease()
+      .then(release => {
+        if (release.version && this._compareVersions(release.version, localVer) > 0) {
+          this._showUpdateBanner(release.version, release.url);
+        }
+      })
+      .catch(() => { /* offline or rate-limited — ignore */ });
+  }
+
+  _showUpdateBanner(version, url) {
     const oldBanner = document.querySelector('.update-banner');
     if (oldBanner) oldBanner.remove();
     const banner = document.createElement('div');
     banner.className = 'update-banner';
-    banner.innerHTML = '<span>🔄 有新版本可用</span><button class="btn-update">更新</button>';
+    banner.innerHTML = `<span>🔄 发现新版本 v${this._esc(version)}</span><button class="btn-update">下载安装</button>`;
     banner.querySelector('.btn-update').addEventListener('click', () => {
-      window.location.href = url;
+      this._openDownloadUrl(url);
     });
     document.body.appendChild(banner);
     setTimeout(() => {
       if (banner.parentNode) banner.parentNode.removeChild(banner);
-    }, 10000);
+    }, 15000);
   }
 
   _showVersionToast() {
-    const VER = parseInt(document.querySelector('meta[name="app-version"]')?.content || '1');
-    const lastSeen = parseInt(localStorage.getItem('2048_lastVersion') || '0');
-    if (VER > lastSeen) {
-      const toast = document.createElement('div');
-      toast.className = 'version-toast';
-      toast.textContent = '✨ 已更新至 v' + VER;
-      document.body.appendChild(toast);
-      localStorage.setItem('2048_lastVersion', String(VER));
-      setTimeout(() => { if (toast.parentNode) toast.remove(); }, 2200);
+    const ver = this._getLocalVersion();
+    const lastSeen = localStorage.getItem('2048_lastVersion') || '';
+    if (lastSeen !== ver) {
+      if (lastSeen) {
+        const toast = document.createElement('div');
+        toast.className = 'version-toast';
+        toast.textContent = '✨ 已更新至 v' + ver;
+        document.body.appendChild(toast);
+        setTimeout(() => { if (toast.parentNode) toast.remove(); }, 2200);
+      }
+      localStorage.setItem('2048_lastVersion', ver);
     }
   }
 
@@ -1640,21 +1681,21 @@ class App {
     // Check update button
     this.$('#btnCheckUpdate').addEventListener('click', () => {
       const status = this.$('#updateStatus');
-      status.textContent = '⏳ 检测中...';
-      fetch('https://relaxed-moonbeam-5b41d2.netlify.app/version.json', { cache: 'no-cache' })
-        .then(r => r.json())
-        .then(data => {
-          const local = parseInt(document.querySelector('meta[name="app-version"]')?.content || '1');
-          if (data.version > local) {
-            status.textContent = '🔄 发现新版本 v' + data.version + '，正在刷新...';
-            setTimeout(() => { window.location.href = data.url || 'https://relaxed-moonbeam-5b41d2.netlify.app'; }, 800);
+      const localVer = this._getLocalVersion();
+      status.textContent = '⏳ 正在检查 GitHub 更新...';
+      this._fetchLatestRelease()
+        .then(release => {
+          if (release.version && this._compareVersions(release.version, localVer) > 0) {
+            status.textContent = `🔄 发现新版本 v${release.version}，正在打开下载...`;
+            this._showUpdateBanner(release.version, release.url);
+            setTimeout(() => { this._openDownloadUrl(release.url); }, 600);
           } else {
-            status.textContent = '✅ 已是最新版本 v' + local;
+            status.textContent = `✅ 已是最新版本 v${localVer}`;
             setTimeout(() => { status.textContent = ''; }, 2500);
           }
         })
         .catch(() => {
-          status.textContent = '⚠ 无法连接，请检查网络';
+          status.textContent = '⚠ 无法连接 GitHub，请检查网络';
           setTimeout(() => { status.textContent = ''; }, 2500);
         });
     });
@@ -1758,8 +1799,15 @@ class App {
 
     // Initial auto-save after first interaction
     const doInitSave = () => {
-      if (!this.$('#restoreModal').classList.contains('hidden')) return;
+      // 如果恢复弹窗正在显示，不要覆盖自动存档（触屏设备上 touchstart 先于 click 触发）
+      if (!this.$('#restoreModal').classList.contains('hidden')) {
+        document.removeEventListener('touchstart', doInitSave);
+        document.removeEventListener('click', doInitSave);
+        return;
+      }
       this._autoSave();
+      document.removeEventListener('touchstart', doInitSave);
+      document.removeEventListener('click', doInitSave);
     };
     document.addEventListener('touchstart', doInitSave, { once: true });
     document.addEventListener('click', doInitSave, { once: true });
