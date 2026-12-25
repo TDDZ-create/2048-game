@@ -1,4 +1,4 @@
-const CACHE_NAME = 'game2048-v3';
+const CACHE_NAME = 'game2048-v1.2.0';
 // 只缓存不常变的资源；index.html 和 version.json 由 fetch 事件动态处理
 const ASSETS = [
   '/',

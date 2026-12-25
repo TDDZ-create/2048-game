@@ -1,224 +1,800 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="classic">
+<html lang="zh-CN" data-theme="warm">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover, orientation=portrait">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="theme-color" content="#faf8ef">
+<meta name="theme-color" content="#F5EBE0">
 <link rel="manifest" href="manifest.json">
-<meta name="app-version" content="1.1.0">
+<meta name="app-version" content="1.2.0">
 <title>2048</title>
 <style>
-/* ============ RESET & BASE ============ */
+/* ============================================================================
+   RESET & BASE
+   ============================================================================ */
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
-html,body{height:100%;overflow:hidden;touch-action:manipulation;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
-body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;display:flex;justify-content:center;align-items:center;transition:background .3s}
+html,body{
+  height:100%;width:100%;overflow:hidden;
+  touch-action:manipulation;
+  -webkit-tap-highlight-color:transparent;
+  -webkit-user-select:none;user-select:none;
+}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI","PingFang SC","HarmonyOS Sans SC","Microsoft YaHei",sans-serif;
+  display:flex;justify-content:center;align-items:center;
+  background:var(--bg);
+  color:var(--text);
+  transition:background .45s ease,color .35s ease;
+}
 
-/* ============ THEME: CLASSIC (default) ============ */
-[data-theme="classic"]{--bg:#faf8ef;--board-bg:#bbada0;--cell-bg:rgba(238,228,218,0.35);--text:#776e65;--text-light:#f9f6f2;--header:#776e65;--btn-bg:#8f7a66;--btn-text:#f9f6f2;--score-bg:#bbada0;--score-text:#fff;--modal-bg:#fff;--modal-overlay:rgba(0,0,0,.35);--tile-2:#eee4da;--tile-4:#ede0c8;--tile-8:#d4914a;--tile-16:#d07830;--tile-32:#cc5a38;--tile-64:#c04028;--tile-128:#f2d96c;--tile-256:#f0d050;--tile-512:#ecc830;--tile-1024:#e8c020;--tile-2048:#edb810;--tile-super:#d4a010}
-/* all tile text black — unified rule below */
+/* ============================================================================
+   6 CURATED HIGH-CRAFT THEMES
+   ============================================================================ */
 
-/* ============ THEME: DARK ============ */
-[data-theme="dark"]{--bg:#1a1a2e;--board-bg:#16213e;--cell-bg:rgba(255,255,255,0.08);--text:#ccc;--text-light:#fff;--header:#e0e0e0;--btn-bg:#0f3460;--btn-text:#e0e0e0;--score-bg:#16213e;--score-text:#e0e0e0;--modal-bg:#1a1a2e;--modal-overlay:rgba(0,0,0,.6);--tile-2:#c8c8d8;--tile-4:#b0b0c8;--tile-8:#98b8d0;--tile-16:#80b0d0;--tile-32:#68a8d0;--tile-64:#50c8c0;--tile-128:#48b8a8;--tile-256:#40a898;--tile-512:#c06868;--tile-1024:#b85555;--tile-2048:#c8a830;--tile-super:#a04040}
+/* 1. 暖阳陶土 (Default Warm) */
+html[data-theme="warm"]{
+  --bg:#F4EAE0;
+  --bg-grad:radial-gradient(circle at 18% 0%,#FFF9F2 0%,#F4EAE0 55%,#EADBC9 100%);
+  --ambient-1:rgba(244,173,108,0.22);
+  --ambient-2:rgba(218,132,90,0.14);
+  --text:#5C483A;
+  --text-muted:rgba(92,72,58,0.62);
+  --header:#453327;
+  --accent:#D46B42;
+  --accent-grad:linear-gradient(135deg,#E28452 0%,#C85636 100%);
+  --accent-text:#FFFDF9;
+  --surface:rgba(255,250,244,0.78);
+  --surface-strong:rgba(255,250,244,0.94);
+  --surface-border:rgba(130,96,70,0.14);
+  --surface-shadow:0 8px 24px rgba(107,74,48,0.08);
+  --board-bg:linear-gradient(145deg,#DCC9B6 0%,#CEB8A2 100%);
+  --board-border:rgba(255,250,244,0.55);
+  --board-shadow:0 16px 38px rgba(110,76,48,0.15),inset 0 2px 5px rgba(90,62,40,0.12);
+  --cell-bg:rgba(255,249,242,0.42);
+  --cell-shadow:inset 0 1px 3px rgba(105,74,48,0.10);
+  --modal-overlay:rgba(52,36,24,0.42);
+  --tile-border:rgba(255,255,255,0.38);
+  --tile-sheen:linear-gradient(145deg,rgba(255,255,255,0.42) 0%,rgba(255,255,255,0) 56%);
+  --t2-bg:#FBF6EF;    --t2-fg:#5E4A3B;
+  --t4-bg:#F4E5D2;    --t4-fg:#5A4536;
+  --t8-bg:#EFA974;    --t8-fg:#FFFDF9;
+  --t16-bg:#E58652;   --t16-fg:#FFFDF9;
+  --t32-bg:#D76342;   --t32-fg:#FFFDF9;
+  --t64-bg:#BF4435;   --t64-fg:#FFFDF9;
+  --t128-bg:#E8BC60;  --t128-fg:#FFFDF9;
+  --t256-bg:#E3AC3B;  --t256-fg:#FFFDF9;
+  --t512-bg:#DC991E;  --t512-fg:#FFFDF9;
+  --t1024-bg:#D18212; --t1024-fg:#FFFDF9;
+  --t2048-bg:linear-gradient(135deg,#F3C952 0%,#D88B14 100%); --t2048-fg:#FFFDF9;
+  --tsuper-bg:linear-gradient(135deg,#4A3528 0%,#261912 100%); --tsuper-fg:#F8D57A;
+  --glow-mid:rgba(227,172,59,0.45);
+  --glow-high:rgba(235,168,36,0.68);
+  --particle-palette:#E58652,#E8BC60,#D76342,#F3C952,#FFF5E4;
+}
 
-/* ============ THEME: MINIMAL ============ */
-[data-theme="minimal"]{--bg:#fff;--board-bg:#f5f5f5;--cell-bg:#e8e8e8;--text:#333;--text-light:#fff;--header:#333;--btn-bg:#333;--btn-text:#fff;--score-bg:#f5f5f5;--score-text:#333;--modal-bg:#fff;--modal-overlay:rgba(0,0,0,.3);--tile-2:#f0f0f0;--tile-4:#e4e4e4;--tile-8:#d4d4d4;--tile-16:#c4c4c4;--tile-32:#b4b4b4;--tile-64:#a4a4a4;--tile-128:#94c4d4;--tile-256:#84bccc;--tile-512:#78b4c0;--tile-1024:#6cacb4;--tile-2048:#60a4a8;--tile-super:#509090}
+/* 2. 反重力极光 (Antigravity Glass) */
+html[data-theme="antigravity"]{
+  --bg:#080C18;
+  --bg-grad:radial-gradient(circle at 20% 5%,#15224A 0%,#0B1124 48%,#060913 100%);
+  --ambient-1:rgba(66,133,244,0.28);
+  --ambient-2:rgba(139,92,246,0.24);
+  --text:#D7E4FF;
+  --text-muted:rgba(186,208,255,0.60);
+  --header:#F4F8FF;
+  --accent:#4D9BFF;
+  --accent-grad:linear-gradient(135deg,#38BDF8 0%,#6366F1 55%,#A855F7 100%);
+  --accent-text:#FFFFFF;
+  --surface:rgba(20,30,58,0.62);
+  --surface-strong:rgba(15,23,44,0.92);
+  --surface-border:rgba(125,180,255,0.18);
+  --surface-shadow:0 10px 30px rgba(0,4,18,0.45);
+  --board-bg:linear-gradient(145deg,rgba(18,29,60,0.82) 0%,rgba(11,18,38,0.90) 100%);
+  --board-border:rgba(112,186,255,0.26);
+  --board-shadow:0 20px 48px rgba(0,5,24,0.62),0 0 28px rgba(72,138,255,0.12),inset 0 1px 1px rgba(180,220,255,0.18);
+  --cell-bg:rgba(130,175,255,0.08);
+  --cell-shadow:inset 0 1px 4px rgba(0,6,22,0.45);
+  --modal-overlay:rgba(3,6,16,0.72);
+  --tile-border:rgba(176,222,255,0.28);
+  --tile-sheen:linear-gradient(140deg,rgba(255,255,255,0.26) 0%,rgba(255,255,255,0.03) 48%,rgba(130,190,255,0.08) 100%);
+  --t2-bg:rgba(44,64,108,0.78);    --t2-fg:#DCEBFF;
+  --t4-bg:rgba(42,84,138,0.84);    --t4-fg:#E8F4FF;
+  --t8-bg:linear-gradient(135deg,#1D78B4 0%,#155A96 100%);   --t8-fg:#FFFFFF;
+  --t16-bg:linear-gradient(135deg,#0EA5E9 0%,#2563EB 100%);  --t16-fg:#FFFFFF;
+  --t32-bg:linear-gradient(135deg,#3B82F6 0%,#6366F1 100%);  --t32-fg:#FFFFFF;
+  --t64-bg:linear-gradient(135deg,#6366F1 0%,#8B5CF6 100%);  --t64-fg:#FFFFFF;
+  --t128-bg:linear-gradient(135deg,#06B6D4 0%,#3B82F6 100%); --t128-fg:#FFFFFF;
+  --t256-bg:linear-gradient(135deg,#22D3EE 0%,#6366F1 100%); --t256-fg:#FFFFFF;
+  --t512-bg:linear-gradient(135deg,#818CF8 0%,#C084FC 100%); --t512-fg:#FFFFFF;
+  --t1024-bg:linear-gradient(135deg,#38BDF8 0%,#A855F7 100%);--t1024-fg:#FFFFFF;
+  --t2048-bg:linear-gradient(135deg,#00F0FF 0%,#4F46E5 52%,#D946EF 100%); --t2048-fg:#FFFFFF;
+  --tsuper-bg:linear-gradient(135deg,#F472B6 0%,#7C3AED 50%,#06B6D4 100%); --tsuper-fg:#FFFFFF;
+  --glow-mid:rgba(56,189,248,0.50);
+  --glow-high:rgba(139,92,246,0.78);
+  --particle-palette:#00E5FF,#4285F4,#8B5CF6,#E879F9,#FFFFFF;
+}
 
-/* ============ THEME: HUAWEI ============ */
-[data-theme="huawei"]{--bg:#0d0d0d;--board-bg:#1a1a1a;--cell-bg:rgba(255,255,255,0.04);--text:#ccc;--text-light:#fff;--header:#fff;--btn-bg:#cf0a2c;--btn-text:#fff;--score-bg:#1a1a1a;--score-text:#cf0a2c;--modal-bg:#1a1a1a;--modal-overlay:rgba(0,0,0,.7);--tile-2:#e8d0d0;--tile-4:#e0c0c0;--tile-8:#c87878;--tile-16:#c06060;--tile-32:#b84848;--tile-64:#a03030;--tile-128:#f0b888;--tile-256:#f0c068;--tile-512:#edd058;--tile-1024:#e8c848;--tile-2048:#d4a000;--tile-super:#e8b800}
+/* 3. 樱花柔粉 (Sakura Mist) */
+html[data-theme="sakura"]{
+  --bg:#FBEBF0;
+  --bg-grad:radial-gradient(circle at 82% 6%,#FFF7FA 0%,#FBE8EF 52%,#F3D5E1 100%);
+  --ambient-1:rgba(244,143,177,0.24);
+  --ambient-2:rgba(248,187,208,0.32);
+  --text:#6E4355;
+  --text-muted:rgba(110,67,85,0.62);
+  --header:#562D3F;
+  --accent:#DF6891;
+  --accent-grad:linear-gradient(135deg,#F288AB 0%,#D65583 100%);
+  --accent-text:#FFFFFF;
+  --surface:rgba(255,248,251,0.80);
+  --surface-strong:rgba(255,248,251,0.95);
+  --surface-border:rgba(205,118,150,0.18);
+  --surface-shadow:0 8px 24px rgba(176,82,118,0.10);
+  --board-bg:linear-gradient(145deg,#EAC9D6 0%,#DFB8C8 100%);
+  --board-border:rgba(255,250,252,0.70);
+  --board-shadow:0 16px 36px rgba(176,82,118,0.16),inset 0 2px 5px rgba(155,70,104,0.12);
+  --cell-bg:rgba(255,248,251,0.48);
+  --cell-shadow:inset 0 1px 3px rgba(160,78,110,0.10);
+  --modal-overlay:rgba(76,36,54,0.40);
+  --tile-border:rgba(255,255,255,0.46);
+  --tile-sheen:linear-gradient(145deg,rgba(255,255,255,0.48) 0%,rgba(255,255,255,0) 56%);
+  --t2-bg:#FFF9FB;    --t2-fg:#734658;
+  --t4-bg:#FCE2EC;    --t4-fg:#6E3E52;
+  --t8-bg:#F8B7CD;    --t8-fg:#6A3048;
+  --t16-bg:#F18EAE;   --t16-fg:#FFFFFF;
+  --t32-bg:#E36B93;   --t32-fg:#FFFFFF;
+  --t64-bg:#CC4B78;   --t64-fg:#FFFFFF;
+  --t128-bg:#E99E9B;  --t128-fg:#FFFFFF;
+  --t256-bg:#E68989;  --t256-fg:#FFFFFF;
+  --t512-bg:#DC6F85;  --t512-fg:#FFFFFF;
+  --t1024-bg:#CB4E7E; --t1024-fg:#FFFFFF;
+  --t2048-bg:linear-gradient(135deg,#F9A8D4 0%,#E14D86 58%,#C0266A 100%); --t2048-fg:#FFFFFF;
+  --tsuper-bg:linear-gradient(135deg,#6B2846 0%,#3E1328 100%); --tsuper-fg:#FFD6E7;
+  --glow-mid:rgba(232,116,158,0.46);
+  --glow-high:rgba(225,77,134,0.68);
+  --particle-palette:#F9A8D4,#F472B6,#FB7185,#FDE68A,#FFFFFF;
+}
 
-/* ============ UNIFIED TILE TEXT COLOR — all black ============ */
-.tile{color:#1a1a1a}
-/* ============ TILE BACKGROUND COLORS (uses CSS vars from each theme) ============ */
-.tile-2     { background: var(--tile-2) }
-.tile-4     { background: var(--tile-4) }
-.tile-8     { background: var(--tile-8) }
-.tile-16    { background: var(--tile-16) }
-.tile-32    { background: var(--tile-32) }
-.tile-64    { background: var(--tile-64) }
-.tile-128   { background: var(--tile-128) }
-.tile-256   { background: var(--tile-256) }
-.tile-512   { background: var(--tile-512) }
-.tile-1024  { background: var(--tile-1024) }
-.tile-2048  { background: var(--tile-2048) }
-.tile-super { background: var(--tile-super) }
+/* 4. 青瓷茶韵 (Celadon Porcelain) */
+html[data-theme="celadon"]{
+  --bg:#E6EFEA;
+  --bg-grad:radial-gradient(circle at 18% 0%,#F6FAF8 0%,#E5EFE9 55%,#D6E4DC 100%);
+  --ambient-1:rgba(116,184,158,0.22);
+  --ambient-2:rgba(92,152,174,0.16);
+  --text:#314B43;
+  --text-muted:rgba(49,75,67,0.60);
+  --header:#1F3831;
+  --accent:#3B8B77;
+  --accent-grad:linear-gradient(135deg,#4CA38B 0%,#2B7465 100%);
+  --accent-text:#F7FCFA;
+  --surface:rgba(249,253,251,0.80);
+  --surface-strong:rgba(249,253,251,0.95);
+  --surface-border:rgba(49,102,88,0.14);
+  --surface-shadow:0 8px 24px rgba(34,76,64,0.09);
+  --board-bg:linear-gradient(145deg,#C4D6CD 0%,#B4C9BF 100%);
+  --board-border:rgba(250,254,252,0.64);
+  --board-shadow:0 16px 36px rgba(34,76,64,0.14),inset 0 2px 5px rgba(32,68,58,0.12);
+  --cell-bg:rgba(248,253,250,0.48);
+  --cell-shadow:inset 0 1px 3px rgba(35,74,64,0.10);
+  --modal-overlay:rgba(20,42,36,0.44);
+  --tile-border:rgba(255,255,255,0.44);
+  --tile-sheen:linear-gradient(145deg,rgba(255,255,255,0.45) 0%,rgba(255,255,255,0) 56%);
+  --t2-bg:#F7FBF9;    --t2-fg:#2E4B43;
+  --t4-bg:#E0EFE7;    --t4-fg:#29463E;
+  --t8-bg:#9FD0BA;    --t8-fg:#1B3B32;
+  --t16-bg:#6FB89D;   --t16-fg:#FFFFFF;
+  --t32-bg:#489E84;   --t32-fg:#FFFFFF;
+  --t64-bg:#2E816F;   --t64-fg:#FFFFFF;
+  --t128-bg:#3B7E96;  --t128-fg:#FFFFFF;
+  --t256-bg:#2F6A88;  --t256-fg:#FFFFFF;
+  --t512-bg:#2B557A;  --t512-fg:#FFFFFF;
+  --t1024-bg:#244369; --t1024-fg:#FFFFFF;
+  --t2048-bg:linear-gradient(135deg,#DFB85C 0%,#B88628 100%); --t2048-fg:#FFFDF7;
+  --tsuper-bg:linear-gradient(135deg,#1A332D 0%,#0E1F1B 100%); --tsuper-fg:#E7C878;
+  --glow-mid:rgba(59,126,150,0.44);
+  --glow-high:rgba(204,158,64,0.66);
+  --particle-palette:#6FB89D,#3B7E96,#DFB85C,#A7D3BE,#FFFFFF;
+}
 
-/* ============ MAIN LAYOUT ============ */
-#app{width:100%;max-width:500px;height:100vh;display:flex;flex-direction:column;padding:12px 16px;overflow:hidden;background:var(--bg);transition:background .3s}
-.header{display:flex;align-items:center;justify-content:space-between;padding:4px 0 8px;flex-shrink:0}
-.header h1{font-size:28px;font-weight:800;color:var(--header);letter-spacing:-0.5px}
+/* 5. 梦核午夜 (Dreamcore Midnight) */
+html[data-theme="dreamcore"]{
+  --bg:#121024;
+  --bg-grad:radial-gradient(circle at 75% 12%,#271D46 0%,#15122B 52%,#0D0B1B 100%);
+  --ambient-1:rgba(168,108,214,0.24);
+  --ambient-2:rgba(82,168,194,0.20);
+  --text:#DFD9F2;
+  --text-muted:rgba(208,198,238,0.58);
+  --header:#F4EFFC;
+  --accent:#C884D6;
+  --accent-grad:linear-gradient(135deg,#9E7BE0 0%,#C86EA6 100%);
+  --accent-text:#FFFDFE;
+  --surface:rgba(28,22,52,0.78);
+  --surface-strong:rgba(20,16,38,0.95);
+  --surface-border:rgba(196,172,244,0.18);
+  --surface-shadow:0 12px 32px rgba(4,2,14,0.52);
+  --board-bg:linear-gradient(145deg,rgba(32,27,60,0.88) 0%,rgba(20,17,40,0.92) 100%);
+  --board-border:rgba(196,170,242,0.20);
+  --board-shadow:0 20px 48px rgba(4,2,16,0.62),0 0 30px rgba(154,96,196,0.14),inset 0 1px 1px rgba(220,200,255,0.14);
+  --cell-bg:rgba(200,185,245,0.08);
+  --cell-shadow:inset 0 1px 4px rgba(4,2,14,0.48);
+  --modal-overlay:rgba(7,5,18,0.74);
+  --tile-border:rgba(222,204,255,0.22);
+  --tile-sheen:linear-gradient(145deg,rgba(255,245,255,0.22) 0%,rgba(255,255,255,0) 54%);
+  --t2-bg:#2E2B4E;    --t2-fg:#E6E1FA;
+  --t4-bg:#3D3766;    --t4-fg:#F0ECFF;
+  --t8-bg:#3A6B7C;    --t8-fg:#F2FDFF;
+  --t16-bg:#368092;   --t16-fg:#FFFFFF;
+  --t32-bg:#6C5B9E;   --t32-fg:#FFFFFF;
+  --t64-bg:#9B558D;   --t64-fg:#FFFFFF;
+  --t128-bg:#BB5B7E;  --t128-fg:#FFFFFF;
+  --t256-bg:#CE7A62;  --t256-fg:#FFFFFF;
+  --t512-bg:#D99E57;  --t512-fg:#FFFFFF;
+  --t1024-bg:#E4B64D; --t1024-fg:#2B1E12;
+  --t2048-bg:linear-gradient(135deg,#F6DC8C 0%,#D884B8 52%,#7CC8DC 100%); --t2048-fg:#1D1530;
+  --tsuper-bg:linear-gradient(135deg,#E6B6FF 0%,#83B8FF 100%); --tsuper-fg:#17122B;
+  --glow-mid:rgba(206,122,98,0.46);
+  --glow-high:rgba(232,182,118,0.72);
+  --particle-palette:#C884D6,#7CC8DC,#E4B64D,#D884B8,#F4EFFC;
+}
+
+/* 6. 雪松森林 (Cedar Forest) */
+html[data-theme="forest"]{
+  --bg:#0E1813;
+  --bg-grad:radial-gradient(circle at 20% 0%,#1B3025 0%,#12211A 52%,#0B1410 100%);
+  --ambient-1:rgba(82,160,118,0.22);
+  --ambient-2:rgba(214,162,74,0.14);
+  --text:#D7E8DE;
+  --text-muted:rgba(196,222,206,0.58);
+  --header:#F0F8F3;
+  --accent:#64B084;
+  --accent-grad:linear-gradient(135deg,#68B688 0%,#3F8460 100%);
+  --accent-text:#F5FBF7;
+  --surface:rgba(24,42,33,0.70);
+  --surface-strong:rgba(18,32,25,0.94);
+  --surface-border:rgba(148,206,172,0.16);
+  --surface-shadow:0 12px 30px rgba(0,8,4,0.48);
+  --board-bg:linear-gradient(145deg,rgba(28,48,38,0.90) 0%,rgba(19,34,26,0.94) 100%);
+  --board-border:rgba(142,202,166,0.20);
+  --board-shadow:0 20px 44px rgba(0,8,4,0.58),inset 0 1px 1px rgba(176,228,196,0.12);
+  --cell-bg:rgba(176,224,196,0.08);
+  --cell-shadow:inset 0 1px 4px rgba(0,8,4,0.46);
+  --modal-overlay:rgba(4,12,8,0.72);
+  --tile-border:rgba(188,236,208,0.20);
+  --tile-sheen:linear-gradient(145deg,rgba(255,255,255,0.20) 0%,rgba(255,255,255,0) 54%);
+  --t2-bg:#24392E;    --t2-fg:#DCF0E4;
+  --t4-bg:#314E3E;    --t4-fg:#EAF7EF;
+  --t8-bg:#427257;    --t8-fg:#FFFFFF;
+  --t16-bg:#4D8A65;   --t16-fg:#FFFFFF;
+  --t32-bg:#3A795E;   --t32-fg:#FFFFFF;
+  --t64-bg:#8E6B3F;   --t64-fg:#FFFFFF;
+  --t128-bg:#AC663D;  --t128-fg:#FFFFFF;
+  --t256-bg:#C47C3A;  --t256-fg:#FFFFFF;
+  --t512-bg:#D59B3B;  --t512-fg:#FFFFFF;
+  --t1024-bg:#E2B347; --t1024-fg:#1F2B1E;
+  --t2048-bg:linear-gradient(135deg,#F4D066 0%,#C88E26 100%); --t2048-fg:#1B2618;
+  --tsuper-bg:linear-gradient(135deg,#7AD2A1 0%,#2E7D5B 100%); --tsuper-fg:#0C1B14;
+  --glow-mid:rgba(213,155,59,0.45);
+  --glow-high:rgba(244,208,102,0.72);
+  --particle-palette:#68B688,#D59B3B,#F4D066,#A7E0BD,#FFFFFF;
+}
+
+/* ============================================================================
+   MAIN SHELL & AMBIENT BACKDROP
+   ============================================================================ */
+#app{
+  position:relative;
+  width:100%;max-width:480px;height:100dvh;height:100vh;
+  display:flex;flex-direction:column;
+  padding:calc(env(safe-area-inset-top,8px) + 8px) 18px calc(env(safe-area-inset-bottom,10px) + 6px);
+  overflow:hidden;
+  background:var(--bg-grad);
+  transition:background .45s ease;
+}
+#app::before,#app::after{
+  content:'';position:absolute;border-radius:50%;pointer-events:none;z-index:0;
+  filter:blur(64px);opacity:.9;transition:background .5s ease;
+}
+#app::before{width:280px;height:280px;top:-90px;left:-70px;background:var(--ambient-1)}
+#app::after{width:260px;height:260px;bottom:-80px;right:-70px;background:var(--ambient-2)}
+#app > *{position:relative;z-index:1}
+
+/* ============================================================================
+   HEADER
+   ============================================================================ */
+.header{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:2px 0 10px;flex-shrink:0;
+}
+.brand{display:flex;align-items:baseline;gap:10px}
+.brand h1{
+  font-size:32px;font-weight:900;letter-spacing:-1.2px;line-height:1;
+  color:var(--header);
+}
+.mode-badge{
+  font-size:11px;font-weight:700;letter-spacing:.4px;
+  padding:4px 10px;border-radius:999px;
+  background:var(--surface);color:var(--text);
+  border:1px solid var(--surface-border);
+  box-shadow:var(--surface-shadow);
+  cursor:pointer;transition:transform .15s ease,background .25s ease;
+}
+.mode-badge:active{transform:scale(.94)}
 .header-right{display:flex;gap:8px;align-items:center}
-.mode-badge{font-size:12px;background:var(--btn-bg);color:var(--btn-text);padding:4px 10px;border-radius:12px;font-weight:600}
-.btn-icon{width:38px;height:38px;border:none;border-radius:10px;background:var(--btn-bg);color:var(--btn-text);font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:opacity .15s}
-.btn-icon:active{opacity:.7}
+.btn-icon{
+  width:40px;height:40px;border-radius:13px;
+  border:1px solid var(--surface-border);
+  background:var(--surface);color:var(--header);
+  backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+  box-shadow:var(--surface-shadow);
+  cursor:pointer;display:flex;align-items:center;justify-content:center;
+  transition:transform .16s ease,background .25s ease,border-color .25s ease;
+}
+.btn-icon:active{transform:scale(.92)}
+.btn-icon svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.btn-icon.bgm-playing{border-color:var(--accent);color:var(--accent)}
+.btn-icon.bgm-playing svg{animation:bgmPulse 2.4s ease-in-out infinite}
+@keyframes bgmPulse{0%,100%{transform:scale(1);opacity:.92}50%{transform:scale(1.08);opacity:1}}
 
-/* ============ SCORES ============ */
-.scores{display:flex;gap:10px;flex-shrink:0;margin-bottom:6px}
-.score-box{flex:1;background:var(--score-bg);border-radius:10px;padding:8px 10px;text-align:center}
-.score-box .label{font-size:11px;color:var(--score-text);opacity:.7;text-transform:uppercase;font-weight:600}
-.score-box .value{font-size:22px;font-weight:800;color:var(--score-text);line-height:1.1}
-.score-box.highlight .value{color:#edc22e}
+/* ============================================================================
+   SCORE CARDS
+   ============================================================================ */
+.scores{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;flex-shrink:0;margin-bottom:6px}
+.score-box{
+  position:relative;overflow:hidden;
+  background:var(--surface);
+  border:1px solid var(--surface-border);
+  border-radius:15px;padding:9px 8px 8px;text-align:center;
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  box-shadow:var(--surface-shadow);
+  transition:transform .2s ease,border-color .18s ease,background .15s ease;
+}
+.score-box::before{
+  content:'';position:absolute;inset:0 0 auto 0;height:1px;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,0.45),transparent);
+  pointer-events:none;
+}
+.score-box.highlight{border-color:var(--accent)}
+.score-box.bump{animation:scoreBump .26s cubic-bezier(.22,1,.36,1)}
+@keyframes scoreBump{0%{transform:scale(1)}45%{transform:scale(1.05)}100%{transform:scale(1)}}
+.score-box .label{
+  font-size:10px;font-weight:700;letter-spacing:.7px;
+  color:var(--text-muted);text-transform:uppercase;margin-bottom:3px;
+}
+.score-box .value{
+  font-size:21px;font-weight:800;line-height:1.15;
+  color:var(--header);font-variant-numeric:tabular-nums;
+}
+.score-box.highlight .value{color:var(--accent)}
 
-/* ============ STATS BAR ============ */
-.stats-bar{display:flex;gap:16px;justify-content:center;padding:6px 0;flex-shrink:0;font-size:13px;color:var(--text);opacity:.7}
-.stats-bar span{display:flex;align-items:center;gap:4px}
+/* ============================================================================
+   STATS STRIP
+   ============================================================================ */
+.stats-bar{
+  display:flex;gap:18px;justify-content:center;align-items:center;
+  padding:4px 0 6px;flex-shrink:0;font-size:12px;color:var(--text-muted);
+  font-variant-numeric:tabular-nums;
+}
+.stats-bar span{display:inline-flex;align-items:center;gap:5px}
+.stats-bar svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;opacity:.85}
+.stats-bar strong{color:var(--text);font-weight:700}
 
-/* ============ BOARD ============ */
-.board-wrapper{flex:1;display:flex;align-items:center;justify-content:center;min-height:0;padding:4px 0}
-.board-container{position:relative;width:100%;max-width:100%;aspect-ratio:1}
-.board-bg{position:absolute;inset:0;display:grid;gap:var(--gap);padding:var(--gap);background:var(--board-bg);border-radius:12px;transition:background .3s}
-.board-bg.size-4{grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(4,1fr);--gap:8px}
-.board-bg.size-5{grid-template-columns:repeat(5,1fr);grid-template-rows:repeat(5,1fr);--gap:6px}
-.board-bg.size-6{grid-template-columns:repeat(6,1fr);grid-template-rows:repeat(6,1fr);--gap:5px}
-.cell{background:var(--cell-bg);border-radius:6px;transition:background .3s}
-.tile-layer{position:absolute;inset:0;z-index:2}
-.tile{position:absolute;display:flex;align-items:center;justify-content:center;font-weight:800;border-radius:6px;z-index:1}
-.tile.size-4{font-size:min(8vw,36px)}
-.tile.size-5{font-size:min(6.5vw,28px)}
-.tile.size-6{font-size:min(4.5vw,18px)}
-.tile-new{animation:tile-appear .25s ease}
-.tile-merged{animation:tile-merge .42s cubic-bezier(.25,.1,.25,1);z-index:2}
+/* ============================================================================
+   BOARD & TACTILE TILES
+   ============================================================================ */
+.board-wrapper{
+  flex:1;display:flex;align-items:center;justify-content:center;
+  min-height:0;padding:4px 0;
+}
+.board-container{
+  position:relative;width:100%;max-width:min(100%,52vh);aspect-ratio:1;
+  transition:transform .16s cubic-bezier(.22,1,.36,1);
+  will-change:transform;
+}
+.board-bg{
+  position:absolute;inset:0;display:grid;gap:var(--gap);padding:var(--gap);
+  background:var(--board-bg);
+  border:1.5px solid var(--board-border);
+  border-radius:20px;
+  box-shadow:var(--board-shadow);
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  transition:background .4s ease,border-color .4s ease,box-shadow .4s ease;
+}
+.board-bg.size-4{grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(4,1fr);--gap:10px}
+.board-bg.size-5{grid-template-columns:repeat(5,1fr);grid-template-rows:repeat(5,1fr);--gap:8px}
+.board-bg.size-6{grid-template-columns:repeat(6,1fr);grid-template-rows:repeat(6,1fr);--gap:6px}
+.cell{
+  background:var(--cell-bg);
+  box-shadow:var(--cell-shadow);
+  border-radius:11px;
+  transition:background .35s ease;
+}
+.board-bg.size-5 .cell{border-radius:9px}
+.board-bg.size-6 .cell{border-radius:7px}
 
-/* ============ CONTROLS ============ */
-.controls{display:flex;gap:8px;padding:10px 0;flex-shrink:0}
-.btn{flex:1;border:none;border-radius:10px;background:var(--btn-bg);color:var(--btn-text);font-size:14px;font-weight:700;padding:12px 8px;cursor:pointer;transition:opacity .15s;white-space:nowrap}
-.btn:active{opacity:.7}
-.btn-secondary{background:transparent;color:var(--text);border:1.5px solid var(--cell-bg)}
-.bottom-bar{display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom,8px);flex-shrink:0}
-.btn-text{background:none;border:none;color:var(--text);font-size:13px;opacity:.6;cursor:pointer;padding:6px 12px}
+.tile-layer{position:absolute;inset:0;z-index:2;pointer-events:none}
+#fxCanvas{position:absolute;inset:-14px;width:calc(100% + 28px);height:calc(100% + 28px);z-index:5;pointer-events:none}
+#confettiCanvas{position:fixed;inset:0;width:100vw;height:100vh;z-index:150;pointer-events:none}
 
-/* ============ MODALS ============ */
-.modal-overlay{position:fixed;inset:0;background:var(--modal-overlay);z-index:100;display:flex;align-items:center;justify-content:center;animation:fadeIn .2s ease}
-.modal{background:var(--modal-bg);border-radius:16px;padding:24px;width:min(90vw,380px);max-height:80vh;overflow-y:auto;animation:slideUp .25s ease;color:var(--text)}
-.modal h2{font-size:20px;margin-bottom:16px;text-align:center;color:var(--header)}
-.modal-close{position:absolute;top:12px;right:12px;width:32px;height:32px;border:none;background:none;font-size:20px;cursor:pointer;color:var(--text);opacity:.5}
-.save-slot{display:flex;align-items:center;justify-content:space-between;padding:12px;margin:8px 0;background:var(--cell-bg);border-radius:10px;gap:10px}
+/* Tile position wrapper (GPU translate3d only) */
+.tile{
+  position:absolute;top:0;left:0;
+  transition:transform 115ms cubic-bezier(.22,1,.36,1),opacity 110ms ease;
+  will-change:transform;
+  z-index:2;
+}
+.tile.tile-dying{z-index:1;opacity:0}
+
+/* Tile visual surface (scale/glow/shimmer live here so transform never clashes) */
+.tile-inner{
+  position:relative;width:100%;height:100%;overflow:hidden;
+  display:flex;align-items:center;justify-content:center;
+  font-weight:800;letter-spacing:-0.02em;
+  font-variant-numeric:tabular-nums;
+  border-radius:11px;
+  border:1px solid var(--tile-border);
+  box-shadow:0 4px 12px rgba(0,0,0,0.12),inset 0 1px 0 rgba(255,255,255,0.28);
+  transition:background .15s ease,color .15s ease,box-shadow .18s ease;
+}
+.tile-inner::before{
+  content:'';position:absolute;inset:0;
+  background:var(--tile-sheen);pointer-events:none;
+}
+.tile.size-4 .tile-inner{font-size:min(8.2vw,36px);border-radius:11px}
+.tile.size-5 .tile-inner{font-size:min(6.4vw,27px);border-radius:9px}
+.tile.size-6 .tile-inner{font-size:min(4.8vw,20px);border-radius:7px}
+
+/* Tile value colors */
+.tile-2 .tile-inner     {background:var(--t2-bg);color:var(--t2-fg)}
+.tile-4 .tile-inner     {background:var(--t4-bg);color:var(--t4-fg)}
+.tile-8 .tile-inner     {background:var(--t8-bg);color:var(--t8-fg)}
+.tile-16 .tile-inner    {background:var(--t16-bg);color:var(--t16-fg)}
+.tile-32 .tile-inner    {background:var(--t32-bg);color:var(--t32-fg)}
+.tile-64 .tile-inner    {background:var(--t64-bg);color:var(--t64-fg)}
+.tile-128 .tile-inner   {background:var(--t128-bg);color:var(--t128-fg);box-shadow:0 6px 16px rgba(0,0,0,0.16),0 0 12px var(--glow-mid),inset 0 1px 0 rgba(255,255,255,0.34)}
+.tile-256 .tile-inner   {background:var(--t256-bg);color:var(--t256-fg);box-shadow:0 6px 18px rgba(0,0,0,0.18),0 0 16px var(--glow-mid),inset 0 1px 0 rgba(255,255,255,0.36)}
+.tile-512 .tile-inner   {background:var(--t512-bg);color:var(--t512-fg);box-shadow:0 8px 20px rgba(0,0,0,0.20),0 0 20px var(--glow-mid),inset 0 1px 0 rgba(255,255,255,0.38)}
+.tile-1024 .tile-inner  {background:var(--t1024-bg);color:var(--t1024-fg);box-shadow:0 8px 22px rgba(0,0,0,0.22),0 0 24px var(--glow-high),inset 0 1px 0 rgba(255,255,255,0.42)}
+.tile-2048 .tile-inner  {background:var(--t2048-bg);color:var(--t2048-fg);box-shadow:0 8px 24px rgba(0,0,0,0.24),0 0 28px var(--glow-high),inset 0 1px 1px rgba(255,255,255,0.52);animation:tileBreath 2.6s ease-in-out infinite}
+.tile-super .tile-inner {background:var(--tsuper-bg);color:var(--tsuper-fg);box-shadow:0 8px 26px rgba(0,0,0,0.28),0 0 30px var(--glow-high),inset 0 1px 1px rgba(255,255,255,0.52);animation:tileBreath 2.4s ease-in-out infinite}
+
+/* Shimmer sweep on 1024 / 2048 / 4096+ */
+.tile-1024 .tile-inner::after,
+.tile-2048 .tile-inner::after,
+.tile-super .tile-inner::after{
+  content:'';position:absolute;top:-50%;left:-120%;width:70%;height:200%;
+  background:linear-gradient(105deg,transparent 25%,rgba(255,255,255,0.45) 50%,transparent 75%);
+  transform:skewX(-18deg);
+  animation:tileShimmer 3.2s ease-in-out infinite;
+  pointer-events:none;
+}
+@keyframes tileShimmer{0%,55%{left:-120%}100%{left:165%}}
+@keyframes tileBreath{
+  0%,100%{filter:brightness(1)}
+  50%{filter:brightness(1.09)}
+}
+
+/* Tile appear & merge animations */
+.tile-new .tile-inner{animation:tileAppear .22s cubic-bezier(.22,1,.36,1)}
+.tile-merged{z-index:3}
+.tile-merged .tile-inner{animation:tileMerge .28s cubic-bezier(.22,1,.36,1)}
+@keyframes tileAppear{0%{transform:scale(.35);opacity:0}70%{transform:scale(1.06);opacity:1}100%{transform:scale(1);opacity:1}}
+@keyframes tileMerge{0%{transform:scale(.86)}45%{transform:scale(1.13)}78%{transform:scale(.97)}100%{transform:scale(1)}}
+
+/* Directional wall-bump nudge */
+.board-bump-left{animation:bumpL .17s cubic-bezier(.22,1,.36,1)}
+.board-bump-right{animation:bumpR .17s cubic-bezier(.22,1,.36,1)}
+.board-bump-up{animation:bumpU .17s cubic-bezier(.22,1,.36,1)}
+.board-bump-down{animation:bumpD .17s cubic-bezier(.22,1,.36,1)}
+@keyframes bumpL{0%,100%{transform:translate3d(0,0,0)}40%{transform:translate3d(-6px,0,0)}}
+@keyframes bumpR{0%,100%{transform:translate3d(0,0,0)}40%{transform:translate3d(6px,0,0)}}
+@keyframes bumpU{0%,100%{transform:translate3d(0,0,0)}40%{transform:translate3d(0,-6px,0)}}
+@keyframes bumpD{0%,100%{transform:translate3d(0,0,0)}40%{transform:translate3d(0,6px,0)}}
+
+/* ============================================================================
+   CONTROLS & BUTTONS
+   ============================================================================ */
+.controls{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;padding:12px 0 6px;flex-shrink:0}
+.btn{
+  position:relative;
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  border:none;border-radius:14px;
+  background:var(--accent-grad);color:var(--accent-text);
+  font-size:13px;font-weight:700;padding:12px 8px;
+  cursor:pointer;white-space:nowrap;
+  box-shadow:0 6px 16px rgba(0,0,0,0.14);
+  transition:transform .14s ease,opacity .16s ease,box-shadow .2s ease;
+}
+.btn:active{transform:scale(.95)}
+.btn:disabled{opacity:.42;pointer-events:none}
+.btn svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+.btn-secondary{
+  background:var(--surface);color:var(--header);
+  border:1px solid var(--surface-border);
+  backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+  box-shadow:var(--surface-shadow);
+}
+.undo-badge{
+  position:absolute;top:-5px;right:-4px;min-width:18px;height:18px;padding:0 5px;
+  border-radius:999px;font-size:10px;font-weight:800;line-height:18px;text-align:center;
+  background:var(--accent-grad);color:var(--accent-text);
+  box-shadow:0 2px 6px rgba(0,0,0,0.22);
+  transition:transform .2s ease,opacity .2s ease;
+}
+.undo-badge.empty{opacity:0;transform:scale(.6)}
+.theme-dot{
+  width:10px;height:10px;border-radius:50%;
+  background:var(--accent-grad);
+  box-shadow:0 0 0 2px var(--surface-border);
+  flex-shrink:0;
+}
+.bottom-bar{display:flex;justify-content:center;padding:2px 0 0;flex-shrink:0}
+.btn-text{
+  display:inline-flex;align-items:center;gap:6px;
+  background:none;border:none;color:var(--text-muted);
+  font-size:12px;font-weight:600;cursor:pointer;padding:6px 14px;border-radius:999px;
+  transition:color .2s ease,background .2s ease;
+}
+.btn-text:active{background:var(--surface)}
+.btn-text svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+
+/* ============================================================================
+   MODALS & GLASS DRAWER
+   ============================================================================ */
+.modal-overlay{
+  position:fixed;inset:0;background:var(--modal-overlay);
+  backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+  z-index:100;display:flex;align-items:center;justify-content:center;
+  animation:fadeIn .2s ease;
+}
+.modal{
+  background:var(--surface-strong);
+  border:1px solid var(--surface-border);
+  backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);
+  border-radius:22px;padding:24px 20px;width:min(90vw,376px);max-height:80vh;
+  overflow-y:auto;color:var(--text);
+  box-shadow:0 24px 54px rgba(0,0,0,0.28);
+  animation:slideUp .26s cubic-bezier(.22,1,.36,1);
+}
+.modal h2{font-size:19px;font-weight:800;margin-bottom:16px;text-align:center;color:var(--header)}
+
+.save-slot{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:12px;margin:8px 0;
+  background:var(--surface);border:1px solid var(--surface-border);
+  border-radius:13px;gap:10px;
+}
 .save-slot .info{flex:1;min-width:0}
 .save-slot .name{font-weight:700;font-size:14px;color:var(--header)}
-.save-slot .meta{font-size:11px;opacity:.6;margin-top:2px}
+.save-slot .meta{font-size:11px;color:var(--text-muted);margin-top:2px}
 .save-slot .actions{display:flex;gap:6px}
-.save-slot .btn-sm{padding:6px 12px;border:none;border-radius:6px;font-size:12px;font-weight:600;cursor:pointer}
-.btn-sm.load{background:var(--btn-bg);color:var(--btn-text)}
-.btn-sm.save{background:#4caf50;color:#fff}
-.btn-sm.delete{background:#e53935;color:#fff}
-.empty-slot{font-size:12px;opacity:.4}
+.save-slot .btn-sm{padding:6px 11px;border:none;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;transition:transform .12s ease}
+.save-slot .btn-sm:active{transform:scale(.94)}
+.btn-sm.load{background:var(--accent-grad);color:var(--accent-text)}
+.btn-sm.save{background:#34A853;color:#fff}
+.btn-sm.delete{background:rgba(229,57,53,0.14);color:#E53935}
+.empty-slot{font-size:12px;color:var(--text-muted)}
 
-/* History list */
 .history-list{max-height:50vh;overflow-y:auto}
-.history-item{display:flex;justify-content:space-between;align-items:center;padding:10px 12px;margin:4px 0;background:var(--cell-bg);border-radius:8px;font-size:13px}
-.history-item .h-score{font-weight:800;font-size:16px;color:var(--header)}
-.history-item .h-meta{font-size:11px;opacity:.5;text-align:right}
-.history-item.won{border-left:3px solid #4caf50}
+.history-item{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:11px 13px;margin:6px 0;
+  background:var(--surface);border:1px solid var(--surface-border);
+  border-radius:12px;font-size:13px;
+}
+.history-item .h-score{font-weight:800;font-size:16px;color:var(--header);font-variant-numeric:tabular-nums}
+.history-item .h-meta{font-size:11px;color:var(--text-muted);text-align:right;font-variant-numeric:tabular-nums}
+.history-item.won{border-left:3px solid #34A853}
 
-/* Settings panel - slide from right */
-.settings-panel{position:fixed;top:0;right:0;bottom:0;width:min(85vw,320px);background:var(--modal-bg);z-index:101;padding:24px 20px;overflow-y:auto;transform:translateX(100%);transition:transform .3s ease;color:var(--text)}
-.settings-panel.open{transform:translateX(0)}
-.settings-backdrop{position:fixed;inset:0;background:var(--modal-overlay);z-index:100;opacity:0;pointer-events:none;transition:opacity .3s ease}
+/* Settings Drawer */
+.settings-backdrop{
+  position:fixed;inset:0;background:var(--modal-overlay);
+  backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);
+  z-index:100;opacity:0;pointer-events:none;transition:opacity .28s ease;
+}
 .settings-backdrop.open{opacity:1;pointer-events:auto}
-.settings-panel h3{font-size:18px;margin-bottom:20px;color:var(--header)}
+.settings-panel{
+  position:fixed;top:0;right:0;bottom:0;width:min(86vw,336px);
+  background:var(--surface-strong);
+  border-left:1px solid var(--surface-border);
+  backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);
+  z-index:101;padding:calc(env(safe-area-inset-top,12px) + 16px) 20px 44px;
+  overflow-y:auto;color:var(--text);
+  transform:translateX(100%);
+  transition:transform .32s cubic-bezier(.22,1,.36,1);
+}
+.settings-panel.open{transform:translateX(0)}
+.settings-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}
+.settings-head h3{font-size:18px;font-weight:800;color:var(--header)}
+.settings-close{
+  width:32px;height:32px;border-radius:10px;border:1px solid var(--surface-border);
+  background:var(--surface);color:var(--text);cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+}
+.settings-close svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round}
 .setting-group{margin-bottom:20px}
-.settings-footer{position:absolute;bottom:12px;right:20px;font-size:11px;opacity:.35;color:#000;pointer-events:none}
-.setting-group .label{font-size:13px;font-weight:700;margin-bottom:8px;color:var(--header);opacity:.7;text-transform:uppercase;letter-spacing:.5px}
-.theme-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.theme-option{padding:12px 8px;border:2px solid transparent;border-radius:10px;cursor:pointer;text-align:center;font-size:13px;font-weight:600;transition:all .15s}
-.theme-option.active{border-color:var(--btn-bg)}
-.theme-option.classic{background:#faf8ef;color:#776e65}
-.theme-option.dark{background:#1a1a2e;color:#e0e0e0}
-.theme-option.minimal{background:#fff;color:#333;border:1px solid #ddd}
-.theme-option.huawei{background:#0d0d0d;color:#cf0a2c}
+.setting-group .label{
+  font-size:11px;font-weight:800;margin-bottom:9px;
+  color:var(--text-muted);text-transform:uppercase;letter-spacing:.9px;
+}
+.mode-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.mode-btn{
+  padding:9px 6px;border-radius:11px;font-size:12px;font-weight:700;cursor:pointer;
+  border:1px solid var(--surface-border);background:var(--surface);color:var(--header);
+  transition:all .18s ease;
+}
+.mode-btn.active{background:var(--accent-grad);color:var(--accent-text);border-color:transparent;box-shadow:0 4px 12px rgba(0,0,0,0.16)}
+
+/* 2x3 Theme Swatch Grid */
+.theme-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.theme-option{
+  display:flex;align-items:center;gap:9px;
+  padding:10px 10px;border-radius:13px;cursor:pointer;
+  border:2px solid var(--surface-border);
+  background:var(--surface);color:var(--header);
+  font-size:12px;font-weight:700;text-align:left;
+  transition:transform .14s ease,border-color .2s ease,box-shadow .2s ease;
+}
+.theme-option:active{transform:scale(.96)}
+.theme-option.active{border-color:var(--accent);box-shadow:0 0 0 2px rgba(128,128,128,0.12)}
+.swatch{
+  width:24px;height:24px;border-radius:8px;flex-shrink:0;
+  border:1px solid rgba(255,255,255,0.28);
+  box-shadow:inset 0 1px 1px rgba(255,255,255,0.35),0 2px 6px rgba(0,0,0,0.16);
+}
+.swatch.warm{background:linear-gradient(135deg,#F4EAE0 0%,#E58652 55%,#D18212 100%)}
+.swatch.antigravity{background:linear-gradient(135deg,#0B1124 0%,#38BDF8 55%,#A855F7 100%)}
+.swatch.sakura{background:linear-gradient(135deg,#FFF5F8 0%,#F48FB1 55%,#CC4B78 100%)}
+.swatch.celadon{background:linear-gradient(135deg,#E6EFEA 0%,#489E84 58%,#DFB85C 100%)}
+.swatch.dreamcore{background:linear-gradient(135deg,#171330 0%,#9B558D 55%,#7CC8DC 100%)}
+.swatch.forest{background:linear-gradient(135deg,#12211A 0%,#4D8A65 55%,#E2B347 100%)}
 
 .toggle-row{display:flex;justify-content:space-between;align-items:center;padding:8px 0}
-.toggle-row .t-label{font-size:14px}
-.toggle-switch{width:48px;height:28px;background:#ccc;border-radius:14px;position:relative;cursor:pointer;transition:background .2s;flex-shrink:0}
-.toggle-switch.on{background:#4caf50}
-.toggle-switch::after{content:'';position:absolute;top:3px;left:3px;width:22px;height:22px;background:#fff;border-radius:50%;transition:transform .2s}
+.toggle-row .t-label{display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:600;color:var(--header)}
+.toggle-row .t-label svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;opacity:.82}
+.toggle-switch{
+  width:46px;height:26px;background:rgba(128,128,128,0.32);
+  border-radius:999px;position:relative;cursor:pointer;transition:background .22s ease;flex-shrink:0;
+}
+.toggle-switch.on{background:var(--accent)}
+.toggle-switch::after{
+  content:'';position:absolute;top:3px;left:3px;width:20px;height:20px;
+  background:#fff;border-radius:50%;box-shadow:0 2px 5px rgba(0,0,0,0.22);
+  transition:transform .22s cubic-bezier(.22,1,.36,1);
+}
 .toggle-switch.on::after{transform:translateX(20px)}
 
-/* Win/Lose dialog */
+.volume-row{display:flex;align-items:center;gap:10px;padding:2px 0 8px}
+.volume-row span{font-size:11px;color:var(--text-muted);min-width:34px;text-align:right;font-variant-numeric:tabular-nums}
+.volume-slider{
+  flex:1;-webkit-appearance:none;appearance:none;height:5px;border-radius:999px;
+  background:rgba(128,128,128,0.26);outline:none;
+}
+.volume-slider::-webkit-slider-thumb{
+  -webkit-appearance:none;appearance:none;width:16px;height:16px;border-radius:50%;
+  background:var(--accent);cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,0.24);
+}
+.bgm-note{font-size:11px;color:var(--text-muted);margin-top:2px}
+.settings-footer{
+  margin-top:20px;text-align:right;font-size:11px;letter-spacing:.6px;
+  color:var(--text-muted);opacity:.62;pointer-events:none;
+}
+
+/* Win / Lose / Restore Dialogs */
 .win-dialog,.lose-dialog{text-align:center}
-.win-dialog .icon,.lose-dialog .icon{font-size:48px;margin-bottom:8px}
-.win-dialog p,.lose-dialog p{margin:8px 0 16px;opacity:.7;font-size:14px}
-.dialog-btns{display:flex;gap:8px}
+.dialog-badge{
+  width:58px;height:58px;margin:0 auto 12px;border-radius:18px;
+  display:flex;align-items:center;justify-content:center;
+  background:var(--accent-grad);color:var(--accent-text);
+  box-shadow:0 10px 24px rgba(0,0,0,0.18);
+}
+.dialog-badge svg{width:30px;height:30px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.win-dialog p,.lose-dialog p{margin:8px 0 18px;color:var(--text-muted);font-size:14px;line-height:1.5}
+.dialog-btns{display:flex;gap:10px}
 .dialog-btns .btn{flex:1}
 
-/* Combo toast */
-.combo-toast{position:fixed;top:20%;left:50%;transform:translate(-50%,0);z-index:50;font-size:22px;font-weight:900;opacity:0;pointer-events:none;transition:all .3s ease;text-shadow:0 2px 8px rgba(0,0,0,.2)}
-.combo-toast.show{opacity:1;transform:translate(-50%,-20px)}
-.combo-toast.pop{opacity:0;transform:translate(-50%,-40px)}
+/* Combo & Score Popups */
+.combo-toast{
+  position:fixed;top:17%;left:50%;transform:translate(-50%,8px) scale(.9);
+  z-index:55;padding:7px 16px;border-radius:999px;
+  background:var(--accent-grad);color:var(--accent-text);
+  font-size:15px;font-weight:800;letter-spacing:.5px;
+  box-shadow:0 10px 24px rgba(0,0,0,0.24);
+  opacity:0;pointer-events:none;transition:all .28s cubic-bezier(.22,1,.36,1);
+}
+.combo-toast.show{opacity:1;transform:translate(-50%,-8px) scale(1)}
+.combo-toast.pop{opacity:0;transform:translate(-50%,-28px) scale(.94)}
 
-/* Score popup */
-.score-popup{position:absolute;z-index:10;font-size:18px;font-weight:900;color:#e74c3c;pointer-events:none;opacity:0;transform:translate(-50%,0);transition:opacity .25s ease,transform .35s ease-out;text-shadow:0 1px 3px rgba(0,0,0,.15)}
-.score-popup.show{opacity:1;transform:translate(-50%,-10px)}
-.score-popup.pop{opacity:0;transform:translate(-50%,-28px)}
+.score-popup{
+  position:absolute;z-index:10;font-size:17px;font-weight:900;
+  color:var(--accent);pointer-events:none;opacity:0;
+  transform:translate(-50%,0) scale(.85);
+  transition:opacity .22s ease,transform .36s cubic-bezier(.22,1,.36,1);
+  text-shadow:0 2px 8px rgba(0,0,0,0.22);
+}
+.score-popup.show{opacity:1;transform:translate(-50%,-14px) scale(1)}
+.score-popup.pop{opacity:0;transform:translate(-50%,-34px) scale(.92)}
 
-/* Update banner */
-.update-banner{position:fixed;bottom:0;left:0;right:0;background:var(--modal-bg);border-top:2px solid #4caf50;padding:12px 16px;z-index:60;display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:14px;color:var(--text);box-shadow:0 -2px 12px rgba(0,0,0,.12);animation:slideUp .3s ease}
-.update-banner .btn-update{padding:8px 20px;border:none;border-radius:8px;background:#4caf50;color:#fff;font-weight:700;font-size:13px;cursor:pointer;flex-shrink:0}
-
-/* Version toast */
-.version-toast{position:fixed;top:18px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.82);color:#fff;border-radius:20px;padding:10px 20px;font-size:13px;font-weight:600;z-index:200;pointer-events:none;white-space:nowrap;letter-spacing:.5px;animation:toastIn .4s ease,toastOut .35s 1.6s ease forwards}
-@keyframes toastIn{from{opacity:0;transform:translateX(-50%) translateY(-12px)}to{opacity:1;transform:translateX(-50%) translateY(0)}}
+/* Update Banner & Version Toast */
+.update-banner{
+  position:fixed;bottom:0;left:0;right:0;
+  background:var(--surface-strong);border-top:2px solid var(--accent);
+  backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+  padding:12px 16px calc(env(safe-area-inset-bottom,10px) + 12px);
+  z-index:60;display:flex;align-items:center;justify-content:space-between;gap:10px;
+  font-size:13px;font-weight:600;color:var(--header);
+  box-shadow:0 -8px 24px rgba(0,0,0,0.16);animation:slideUp .3s ease;
+}
+.update-banner .btn-update{
+  padding:8px 18px;border:none;border-radius:10px;
+  background:var(--accent-grad);color:var(--accent-text);
+  font-weight:700;font-size:13px;cursor:pointer;flex-shrink:0;
+}
+.version-toast{
+  position:fixed;top:calc(env(safe-area-inset-top,10px) + 14px);left:50%;
+  transform:translateX(-50%);
+  background:rgba(12,16,28,0.86);color:#fff;
+  border:1px solid rgba(255,255,255,0.16);
+  backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+  border-radius:999px;padding:9px 18px;font-size:12px;font-weight:700;
+  z-index:200;pointer-events:none;white-space:nowrap;letter-spacing:.4px;
+  animation:toastIn .36s ease,toastOut .35s 1.9s ease forwards;
+}
+@keyframes toastIn{from{opacity:0;transform:translateX(-50%) translateY(-10px)}to{opacity:1;transform:translateX(-50%) translateY(0)}}
 @keyframes toastOut{from{opacity:1}to{opacity:0}}
-
-/* ============ ANIMATIONS ============ */
-/* Tile slide: transition on left/top (GPU-composited on modern browsers) */
-.tile{transition:left .06s cubic-bezier(.25,.46,.45,.94),top .06s cubic-bezier(.25,.46,.45,.94);will-change:left,top,transform}
-/* New tile appear: scale from 0 with slight rotation for polish */
-@keyframes tile-appear{0%{transform:scale(0);opacity:0}70%{transform:scale(1.08);opacity:1}100%{transform:scale(1);opacity:1}}
-/* Merge: subtle elastic bounce */
-@keyframes tile-merge{0%{transform:scale(1)}30%{transform:scale(1.14)}55%{transform:scale(.93)}75%{transform:scale(1.03)}90%{transform:scale(.98)}100%{transform:scale(1)}}
 @keyframes fadeIn{0%{opacity:0}100%{opacity:1}}
-@keyframes slideUp{0%{opacity:0;transform:translateY(30px)}100%{opacity:1;transform:translateY(0)}}
+@keyframes slideUp{0%{opacity:0;transform:translateY(24px)}100%{opacity:1;transform:translateY(0)}}
 
-/* Animation disabled mode */
-.no-anim .tile{transition:none!important;animation:none!important}
-.no-anim .tile-new{animation:none!important}
-.no-anim .tile-merged{animation:none!important}
-.no-anim .combo-toast{transition:none!important;animation:none!important}
-.no-anim .score-popup{transition:none!important;animation:none!important;display:none!important}
+/* Animation Disabled Mode */
+.no-anim .tile,.no-anim .tile-inner,.no-anim .board-container{transition:none!important;animation:none!important}
+.no-anim .tile-inner::after{animation:none!important;display:none!important}
+.no-anim .score-box.bump,.no-anim .combo-toast,.no-anim .score-popup{animation:none!important;transition:none!important}
+.no-anim .score-popup{display:none!important}
 
-/* ============ RESPONSIVE ============ */
+/* Responsive */
 @media(max-width:360px){
-  .header h1{font-size:22px}
+  #app{padding:10px 12px 8px}
+  .brand h1{font-size:26px}
   .score-box .value{font-size:18px}
-  .tile.size-4{font-size:min(7vw,30px)}
-  .tile.size-6{font-size:min(4vw,16px)}
-  .btn{font-size:12px;padding:10px 6px}
+  .btn{font-size:12px;padding:10px 4px;gap:4px}
+  .controls{gap:7px}
 }
-@media(min-width:420px){
-  .tile.size-4{font-size:34px}
-  .tile.size-5{font-size:26px}
-  .tile.size-6{font-size:18px}
-  .board-bg.size-4{--gap:10px}
-  .board-bg.size-5{--gap:8px}
-  .board-bg.size-6{--gap:6px}
+@media(min-width:430px){
+  .tile.size-4 .tile-inner{font-size:36px}
+  .tile.size-5 .tile-inner{font-size:27px}
+  .tile.size-6 .tile-inner{font-size:20px}
 }
-
-/* Utility */
 .hidden{display:none!important}
 </style>
 </head>
 <body>
 
+<canvas id="confettiCanvas"></canvas>
+
 <div id="app">
   <!-- Header -->
   <div class="header">
-    <h1>2048</h1>
+    <div class="brand">
+      <h1>2048</h1>
+      <button class="mode-badge" id="modeBadge" title="切换棋盘模式">4×4</button>
+    </div>
     <div class="header-right">
-      <span class="mode-badge" id="modeBadge">4×4</span>
-      <button class="btn-icon" id="btnSettings" title="设置">⚙</button>
+      <button class="btn-icon" id="btnQuickBgm" title="背景音乐开关" aria-label="背景音乐">
+        <svg viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+      </button>
+      <button class="btn-icon" id="btnSettings" title="设置" aria-label="设置">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.08a1.65 1.65 0 0 0 .92-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.08a1.65 1.65 0 0 0 1.51.92H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      </button>
     </div>
   </div>
 
   <!-- Scores -->
   <div class="scores">
-    <div class="score-box">
+    <div class="score-box" id="curScoreBox">
       <div class="label">当前分数</div>
       <div class="value" id="curScore">0</div>
     </div>
-    <div class="score-box highlight">
-      <div class="label">历史最高分</div>
+    <div class="score-box highlight" id="highScoreBox">
+      <div class="label">历史最高</div>
       <div class="value" id="highScore">0</div>
     </div>
     <div class="score-box">
@@ -229,8 +805,14 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Micr
 
   <!-- Stats -->
   <div class="stats-bar">
-    <span>👣 步数: <strong id="stepCount">0</strong></span>
-    <span>⏱ <strong id="timeDisplay">00:00</strong></span>
+    <span>
+      <svg viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+      步数 <strong id="stepCount">0</strong>
+    </span>
+    <span>
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/></svg>
+      <strong id="timeDisplay">00:00</strong>
+    </span>
   </div>
 
   <!-- Board -->
@@ -238,32 +820,52 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Micr
     <div class="board-container" id="boardContainer">
       <div class="board-bg size-4" id="boardBg"></div>
       <div class="tile-layer" id="tileLayer"></div>
+      <canvas id="fxCanvas"></canvas>
     </div>
   </div>
 
   <!-- Controls -->
   <div class="controls">
-    <button class="btn btn-secondary" id="btnUndo">↩ 撤销</button>
-    <button class="btn" id="btnNewGame">🆕 新游戏</button>
-    <button class="btn btn-secondary" id="btnSave">💾 存档</button>
-    <button class="btn btn-secondary" id="btnTheme">🎨 主题</button>
+    <button class="btn btn-secondary" id="btnUndo">
+      <svg viewBox="0 0 24 24"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/></svg>
+      <span>撤销</span>
+      <span class="undo-badge empty" id="undoBadge">0</span>
+    </button>
+    <button class="btn" id="btnNewGame">
+      <svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>
+      <span>新局</span>
+    </button>
+    <button class="btn btn-secondary" id="btnSave">
+      <svg viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+      <span>存档</span>
+    </button>
+    <button class="btn btn-secondary" id="btnTheme">
+      <span class="theme-dot"></span>
+      <span>主题</span>
+    </button>
   </div>
+
   <div class="bottom-bar">
-    <button class="btn-text" id="btnHistory">📊 历史成绩</button>
+    <button class="btn-text" id="btnHistory">
+      <svg viewBox="0 0 24 24"><path d="M18 20V10"/><path d="M12 20V4"/><path d="M6 20v-6"/></svg>
+      <span>历史成绩</span>
+    </button>
   </div>
 </div>
 
-<!-- Combo toast -->
+<!-- Combo Toast -->
 <div class="combo-toast" id="comboToast"></div>
 
 <!-- Win Modal -->
 <div class="modal-overlay hidden" id="winModal">
   <div class="modal win-dialog">
-    <div class="icon">🎉</div>
-    <h2>恭喜！你达到 2048 了！</h2>
-    <p>太厉害了！要继续挑战更高分吗？</p>
+    <div class="dialog-badge">
+      <svg viewBox="0 0 24 24"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
+    </div>
+    <h2>达成 2048！</h2>
+    <p>状态拉满！要继续冲击更高方块吗？</p>
     <div class="dialog-btns">
-      <button class="btn btn-secondary" id="btnWinEnd">结束游戏</button>
+      <button class="btn btn-secondary" id="btnWinEnd">记录成绩</button>
       <button class="btn" id="btnWinContinue">继续挑战</button>
     </div>
   </div>
@@ -272,11 +874,13 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Micr
 <!-- Lose Modal -->
 <div class="modal-overlay hidden" id="loseModal">
   <div class="modal lose-dialog">
-    <div class="icon">😞</div>
-    <h2>游戏结束</h2>
+    <div class="dialog-badge">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M16 16s-1.5-2-4-2-4 2-4 2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg>
+    </div>
+    <h2>本局结束</h2>
     <p id="loseMsg">没有可移动的方块了</p>
     <div class="dialog-btns">
-      <button class="btn" id="btnLoseRetry">🔄 再来一局</button>
+      <button class="btn" id="btnLoseRetry">再来一局</button>
     </div>
   </div>
 </div>
@@ -284,12 +888,14 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Micr
 <!-- Restore Modal -->
 <div class="modal-overlay hidden" id="restoreModal">
   <div class="modal win-dialog">
-    <div class="icon">💾</div>
-    <h2>发现未完成的游戏</h2>
-    <p>是否恢复上次的存档？</p>
+    <div class="dialog-badge">
+      <svg viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/></svg>
+    </div>
+    <h2>发现未完成的对局</h2>
+    <p>是否恢复上次自动保存的棋盘？</p>
     <div class="dialog-btns">
-      <button class="btn btn-secondary" id="btnRestoreNo">开始新游戏</button>
-      <button class="btn" id="btnRestoreYes">恢复存档</button>
+      <button class="btn btn-secondary" id="btnRestoreNo">开始新局</button>
+      <button class="btn" id="btnRestoreYes">恢复对局</button>
     </div>
   </div>
 </div>
@@ -297,10 +903,10 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Micr
 <!-- Save/Load Modal -->
 <div class="modal-overlay hidden" id="saveModal">
   <div class="modal">
-    <h2>📂 存档管理</h2>
+    <h2>存档管理</h2>
     <div id="saveSlots"></div>
-    <div style="text-align:center;margin-top:12px">
-      <button class="btn btn-secondary" id="btnSaveClose" style="flex:none;padding:8px 24px">关闭</button>
+    <div style="text-align:center;margin-top:14px">
+      <button class="btn btn-secondary" id="btnSaveClose" style="padding:9px 28px">关闭</button>
     </div>
   </div>
 </div>
@@ -308,72 +914,117 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Micr
 <!-- History Modal -->
 <div class="modal-overlay hidden" id="historyModal">
   <div class="modal">
-    <h2>📊 历史成绩</h2>
+    <h2>历史成绩</h2>
     <div class="history-list" id="historyList"></div>
-    <div style="text-align:center;margin-top:12px">
-      <button class="btn btn-secondary" id="btnHistoryClose" style="flex:none;padding:8px 24px">关闭</button>
+    <div style="text-align:center;margin-top:14px">
+      <button class="btn btn-secondary" id="btnHistoryClose" style="padding:9px 28px">关闭</button>
     </div>
   </div>
 </div>
 
-<!-- Settings Panel -->
+<!-- Settings Drawer -->
 <div class="settings-backdrop" id="settingsBackdrop"></div>
 <div class="settings-panel" id="settingsPanel">
-  <h3>⚙ 设置</h3>
-  <div class="setting-group">
-    <div class="label">游戏模式</div>
-    <div style="display:flex;gap:8px">
-      <button class="btn btn-secondary" id="setMode4" style="flex:none;padding:8px 16px">4×4 经典</button>
-      <button class="btn btn-secondary" id="setMode5" style="flex:none;padding:8px 16px">5×5 进阶</button>
-      <button class="btn btn-secondary" id="setMode6" style="flex:none;padding:8px 16px">6×6 挑战</button>
-    </div>
-    <div style="font-size:11px;opacity:.5;margin-top:6px">切换模式将开始新游戏</div>
+  <div class="settings-head">
+    <h3>偏好设置</h3>
+    <button class="settings-close" id="btnSettingsClose" aria-label="关闭设置">
+      <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+    </button>
   </div>
+
   <div class="setting-group">
-    <div class="label">主题配色</div>
+    <div class="label">棋盘模式</div>
+    <div class="mode-grid">
+      <button class="mode-btn" id="setMode4">4×4 经典</button>
+      <button class="mode-btn" id="setMode5">5×5 进阶</button>
+      <button class="mode-btn" id="setMode6">6×6 挑战</button>
+    </div>
+    <div style="font-size:11px;color:var(--text-muted);margin-top:6px">切换模式将开始新的一局</div>
+  </div>
+
+  <div class="setting-group">
+    <div class="label">视觉主题（6 套）</div>
     <div class="theme-grid">
-      <div class="theme-option classic active" data-theme="classic">🎨 经典暖色</div>
-      <div class="theme-option dark" data-theme="dark">🌙 暗色护眼</div>
-      <div class="theme-option minimal" data-theme="minimal">⬜ 极简黑白</div>
-      <div class="theme-option huawei" data-theme="huawei">❤ 华为风格</div>
+      <button class="theme-option active" data-theme="warm"><span class="swatch warm"></span><span>暖阳陶土</span></button>
+      <button class="theme-option" data-theme="antigravity"><span class="swatch antigravity"></span><span>反重力极光</span></button>
+      <button class="theme-option" data-theme="sakura"><span class="swatch sakura"></span><span>樱花柔粉</span></button>
+      <button class="theme-option" data-theme="celadon"><span class="swatch celadon"></span><span>青瓷茶韵</span></button>
+      <button class="theme-option" data-theme="dreamcore"><span class="swatch dreamcore"></span><span>梦核午夜</span></button>
+      <button class="theme-option" data-theme="forest"><span class="swatch forest"></span><span>雪松森林</span></button>
     </div>
   </div>
+
   <div class="setting-group">
-    <div class="label">功能开关</div>
+    <div class="label">声音与氛围</div>
     <div class="toggle-row">
-      <span class="t-label">🔊 音效</span>
+      <span class="t-label">
+        <svg viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+        主题背景音乐
+      </span>
+      <div class="toggle-switch on" id="toggleBgm"></div>
+    </div>
+    <div class="volume-row">
+      <input type="range" min="0" max="100" value="42" class="volume-slider" id="bgmVolume">
+      <span id="bgmVolumeLabel">42%</span>
+    </div>
+    <div class="bgm-note" id="bgmModeNote">随主题自动切换专属配乐 · 切后台自动静音</div>
+
+    <div class="toggle-row" style="margin-top:6px">
+      <span class="t-label">
+        <svg viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+        五声音阶音效
+      </span>
       <div class="toggle-switch on" id="toggleSound"></div>
     </div>
+  </div>
+
+  <div class="setting-group">
+    <div class="label">视觉与触感</div>
     <div class="toggle-row">
-      <span class="t-label">✨ 动画特效</span>
+      <span class="t-label">
+        <svg viewBox="0 0 24 24"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3L12 3Z"/></svg>
+        动效与粒子
+      </span>
       <div class="toggle-switch on" id="toggleAnim"></div>
     </div>
     <div class="toggle-row">
-      <span class="t-label">➕ 得分弹窗</span>
+      <span class="t-label">
+        <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        得分飘字
+      </span>
       <div class="toggle-switch on" id="toggleScorePopup"></div>
     </div>
     <div class="toggle-row">
-      <span class="t-label">📳 震动反馈</span>
+      <span class="t-label">
+        <svg viewBox="0 0 24 24"><rect x="7" y="4" width="10" height="16" rx="2"/><path d="M3 8v8"/><path d="M21 8v8"/></svg>
+        细腻震动
+      </span>
       <div class="toggle-switch on" id="toggleHaptic"></div>
     </div>
   </div>
+
   <div class="setting-group">
-    <button class="btn btn-secondary" id="btnCheckUpdate" style="width:100%;padding:10px">🔄 检查更新</button>
-    <div id="updateStatus" style="font-size:12px;opacity:.6;margin-top:6px;text-align:center"></div>
+    <button class="btn btn-secondary" id="btnCheckUpdate" style="width:100%;padding:11px">
+      <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+      <span>检查 GitHub 新版本</span>
+    </button>
+    <div id="updateStatus" style="font-size:12px;color:var(--text-muted);margin-top:7px;text-align:center"></div>
   </div>
+
   <div class="settings-footer">凡凡最可爱</div>
 </div>
 
 <script>
-/* =================================================================================
-   2048 GAME ENGINE — Core logic, no DOM dependencies
-   ================================================================================= */
+/* ============================================================================
+   GAME ENGINE — Pure 2048 logic with 3-step undo & smooth slide tracking
+   ============================================================================ */
 class GameEngine {
   constructor(size = 4) {
     this.size = size;
+    this.maxUndo = 3;
     this.grid = [];
-    this.tileIds = [];       // parallel to grid, unique ID per tile
-    this.tileIdCounter = 0;  // auto-increment ID source
+    this.tileIds = [];
+    this.tileIdCounter = 0;
     this.score = 0;
     this.steps = 0;
     this.startTime = Date.now();
@@ -385,13 +1036,12 @@ class GameEngine {
     this.mergedThisMove = 0;
     this.lastMergePositions = [];
     this.lastNewTile = null;
-    // Animation tracking
-    this._tileMovedFrom = {};   // {id: {fromRow, fromCol}}
-    this._mergedIds = new Set(); // IDs that were consumed by merge
+    this._mergedTransitions = []; // [{id, toRow, toCol}] for smooth slide-into-merge
     this.init(size);
   }
 
   _nextTileId() { return ++this.tileIdCounter; }
+
   _emptyGrid(size) {
     const s = size || this.size;
     this.grid = Array.from({ length: s }, () => Array(s).fill(0));
@@ -413,8 +1063,7 @@ class GameEngine {
     this.mergedThisMove = 0;
     this.lastMergePositions = [];
     this.lastNewTile = null;
-    this._tileMovedFrom = {};
-    this._mergedIds = new Set();
+    this._mergedTransitions = [];
     this.spawnTile();
     this.spawnTile();
   }
@@ -433,7 +1082,6 @@ class GameEngine {
     return this.lastNewTile;
   }
 
-  // Get a flat list of {id, row, col, value} for rendering
   getTileList() {
     const tiles = [];
     for (let r = 0; r < this.size; r++)
@@ -454,6 +1102,9 @@ class GameEngine {
       wonContinue: this.wonContinue,
       gameOver: this.gameOver
     });
+    if (this.undoStack.length > this.maxUndo) {
+      this.undoStack.shift();
+    }
   }
 
   undo() {
@@ -467,8 +1118,9 @@ class GameEngine {
     this.hasWon = prev.hasWon;
     this.wonContinue = prev.wonContinue;
     this.gameOver = prev.gameOver;
-    this._tileMovedFrom = {};
-    this._mergedIds = new Set();
+    this.lastMergePositions = [];
+    this.lastNewTile = null;
+    this._mergedTransitions = [];
     return true;
   }
 
@@ -476,14 +1128,7 @@ class GameEngine {
     if (this.gameOver) return { moved: false, merges: [], scoreGained: 0 };
     this.saveUndoState();
 
-    // Record old positions of every tile for slide animation
-    this._tileMovedFrom = {};
-    this._mergedIds = new Set();
-    for (let r = 0; r < this.size; r++)
-      for (let c = 0; c < this.size; c++)
-        if (this.tileIds[r][c] !== 0)
-          this._tileMovedFrom[this.tileIds[r][c]] = { row: r, col: c };
-
+    this._mergedTransitions = [];
     const traversals = this._getTraversals(direction);
     let moved = false;
     const allMerges = [];
@@ -499,9 +1144,11 @@ class GameEngine {
           this.grid[r][c]    = result.values[i];
           this.tileIds[r][c] = result.ids[i];
         });
-        for (const mergeIdx of result.mergePositions) {
-          const [r, c] = line[mergeIdx];
+        for (const m of result.mergeDetails) {
+          const [r, c] = line[m.targetIdx];
           allMerges.push({ row: r, col: c, value: this.grid[r][c], id: this.tileIds[r][c] });
+          this._mergedTransitions.push({ id: m.idA, toRow: r, toCol: c });
+          this._mergedTransitions.push({ id: m.idB, toRow: r, toCol: c });
         }
       }
       totalScore += result.score;
@@ -514,12 +1161,11 @@ class GameEngine {
       this.lastMergePositions = allMerges;
       this.spawnTile();
     } else {
-      this.undoStack.pop(); // remove the state we just saved (no move happened)
+      this.undoStack.pop();
       this.mergedThisMove = 0;
       this.lastMergePositions = [];
       this.lastNewTile = null;
-      this._tileMovedFrom = {};
-      this._mergedIds = new Set();
+      this._mergedTransitions = [];
     }
 
     if (!this.hasWon && !this.wonContinue && this._checkWin()) {
@@ -551,29 +1197,25 @@ class GameEngine {
   }
 
   _slideLine(values, ids) {
-    // Filter out zeros (keep value-id pairs)
     const pairs = [];
     for (let i = 0; i < values.length; i++) {
       if (values[i] !== 0) pairs.push({ value: values[i], id: ids[i] });
     }
-
     const resultVals = [];
     const resultIds  = [];
-    const mergePositions = [];
+    const mergeDetails = [];
     let score = 0;
     let i = 0;
 
     while (i < pairs.length) {
       if (i < pairs.length - 1 && pairs[i].value === pairs[i + 1].value) {
-        // Merge: track consumed IDs, create new ID for result
-        this._mergedIds.add(pairs[i].id);
-        this._mergedIds.add(pairs[i + 1].id);
         const newVal = pairs[i].value * 2;
         const newId  = this._nextTileId();
+        const targetIdx = resultVals.length;
         resultVals.push(newVal);
         resultIds.push(newId);
         score += newVal;
-        mergePositions.push(resultVals.length - 1);
+        mergeDetails.push({ targetIdx, idA: pairs[i].id, idB: pairs[i + 1].id });
         i += 2;
       } else {
         resultVals.push(pairs[i].value);
@@ -586,9 +1228,8 @@ class GameEngine {
       resultVals.push(0);
       resultIds.push(0);
     }
-
     const changed = values.some((v, idx) => v !== resultVals[idx]);
-    return { values: resultVals, ids: resultIds, score, changed, mergePositions };
+    return { values: resultVals, ids: resultIds, score, changed, mergeDetails };
   }
 
   _checkWin() {
@@ -642,7 +1283,6 @@ class GameEngine {
     this.grid = state.grid.map(r => [...r]);
     this.tileIds = (state.tileIds || []).map(r => [...r]);
     this.tileIdCounter = state.tileIdCounter || 0;
-    // Fallback: if old save has no tileIds, generate them
     if (this.tileIds.length === 0 || !this.tileIds[0]) {
       this.tileIds = Array.from({ length: this.size }, () => Array(this.size).fill(0));
       for (let r = 0; r < this.size; r++)
@@ -662,286 +1302,668 @@ class GameEngine {
     this.mergedThisMove = 0;
     this.lastMergePositions = [];
     this.lastNewTile = null;
-    this._tileMovedFrom = {};
-    this._mergedIds = new Set();
+    this._mergedTransitions = [];
   }
 }
 
-/* =================================================================================
-   SOUND ENGINE — Web Audio API synthesized sounds
-   ================================================================================= */
+/* ============================================================================
+   SOUND ENGINE — Harmonious A-minor / C-major Pentatonic Marimba & Crystal SFX
+   ============================================================================ */
 class SoundEngine {
   constructor() {
     this.ctx = null;
     this.enabled = true;
+    // A minor / C major pentatonic scale (always harmonious with A-minor Dreamcore BGM)
+    this.scale = [440.00, 523.25, 587.33, 659.25, 783.99, 880.00, 1046.50, 1174.66, 1318.51];
   }
 
   init() {
-    if (this.ctx) return;
-    try {
-      this.ctx = new (window.AudioContext || window.webkitAudioContext)();
-    } catch(e) { /* audio not supported */ }
+    if (!this.ctx) {
+      try {
+        this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+      } catch(e) { return null; }
+    }
+    if (this.ctx && this.ctx.state === 'suspended') {
+      this.ctx.resume().catch(() => {});
+    }
+    return this.ctx;
   }
 
   setEnabled(v) { this.enabled = v; }
 
-  _tone(freq, duration, volume = 0.12, type = 'sine') {
+  _marimba(freq, duration = 0.22, volume = 0.11, delay = 0) {
     if (!this.enabled || !this.ctx) return;
-    const osc = this.ctx.createOscillator();
-    const gain = this.ctx.createGain();
-    osc.type = type;
-    osc.frequency.value = freq;
-    gain.gain.setValueAtTime(volume, this.ctx.currentTime);
-    gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + duration);
-    osc.connect(gain);
-    gain.connect(this.ctx.destination);
-    osc.start(this.ctx.currentTime);
-    osc.stop(this.ctx.currentTime + duration);
+    const now = this.ctx.currentTime + delay;
+
+    // Warm fundamental sine
+    const osc1 = this.ctx.createOscillator();
+    const g1 = this.ctx.createGain();
+    osc1.type = 'sine';
+    osc1.frequency.setValueAtTime(freq, now);
+
+    // Gentle crystal overtone (2x freq, shorter decay)
+    const osc2 = this.ctx.createOscillator();
+    const g2 = this.ctx.createGain();
+    osc2.type = 'triangle';
+    osc2.frequency.setValueAtTime(freq * 2, now);
+
+    g1.gain.setValueAtTime(0.0001, now);
+    g1.gain.linearRampToValueAtTime(volume, now + 0.008);
+    g1.gain.exponentialRampToValueAtTime(0.0008, now + duration);
+
+    g2.gain.setValueAtTime(0.0001, now);
+    g2.gain.linearRampToValueAtTime(volume * 0.22, now + 0.006);
+    g2.gain.exponentialRampToValueAtTime(0.0005, now + duration * 0.55);
+
+    osc1.connect(g1); g1.connect(this.ctx.destination);
+    osc2.connect(g2); g2.connect(this.ctx.destination);
+
+    osc1.start(now); osc1.stop(now + duration + 0.02);
+    osc2.start(now); osc2.stop(now + duration * 0.6 + 0.02);
   }
 
-  play(type) {
+  playMove() {
     if (!this.enabled || !this.ctx) return;
-    switch(type) {
-      case 'move':
-        this._tone(260, 0.06, 0.08, 'sine');
-        break;
-      case 'merge':
-        this._tone(523, 0.12, 0.14, 'sine');
-        setTimeout(() => { if (this.enabled && this.ctx) this._tone(659, 0.08, 0.08, 'sine'); }, 40);
-        break;
-      case 'combo':
-        this._tone(523, 0.15, 0.12, 'triangle');
-        setTimeout(() => { if (this.enabled && this.ctx) this._tone(659, 0.1, 0.1, 'triangle'); }, 50);
-        setTimeout(() => { if (this.enabled && this.ctx) this._tone(784, 0.1, 0.08, 'triangle'); }, 100);
-        break;
-      case 'win':
-        [523, 659, 784, 1047].forEach((f, i) => {
-          setTimeout(() => { if (this.enabled && this.ctx) this._tone(f, 0.25, 0.14, 'sine'); }, i * 120);
-        });
-        break;
-      case 'lose':
-        [400, 350, 300, 200].forEach((f, i) => {
-          setTimeout(() => { if (this.enabled && this.ctx) this._tone(f, 0.3, 0.1, 'triangle'); }, i * 150);
-        });
-        break;
+    const now = this.ctx.currentTime;
+    const osc = this.ctx.createOscillator();
+    const gain = this.ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(210, now);
+    osc.frequency.exponentialRampToValueAtTime(165, now + 0.045);
+    gain.gain.setValueAtTime(0.038, now);
+    gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.05);
+    osc.connect(gain); gain.connect(this.ctx.destination);
+    osc.start(now); osc.stop(now + 0.055);
+  }
+
+  playBump() {
+    if (!this.enabled || !this.ctx) return;
+    const now = this.ctx.currentTime;
+    const osc = this.ctx.createOscillator();
+    const gain = this.ctx.createGain();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(120, now);
+    osc.frequency.exponentialRampToValueAtTime(78, now + 0.06);
+    gain.gain.setValueAtTime(0.055, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.065);
+    osc.connect(gain); gain.connect(this.ctx.destination);
+    osc.start(now); osc.stop(now + 0.07);
+  }
+
+  playMerge(maxTileValue = 4, mergeCount = 1) {
+    if (!this.enabled || !this.ctx) return;
+    // Map tile power (4->0, 8->1, ... 1024->8) into pentatonic scale
+    const pow = Math.max(0, Math.round(Math.log2(maxTileValue)) - 2);
+    const idx = Math.min(this.scale.length - 1, pow);
+    const baseFreq = this.scale[idx];
+    this._marimba(baseFreq, 0.24, 0.11, 0);
+
+    // Extra harmonic sparkle for multi-merge combos
+    if (mergeCount >= 2) {
+      const idx2 = Math.min(this.scale.length - 1, idx + 1);
+      this._marimba(this.scale[idx2], 0.26, 0.085, 0.055);
+    }
+    if (mergeCount >= 3) {
+      const idx3 = Math.min(this.scale.length - 1, idx + 2);
+      this._marimba(this.scale[idx3], 0.32, 0.08, 0.11);
+    }
+  }
+
+  playWin() {
+    if (!this.enabled || !this.ctx) return;
+    [523.25, 659.25, 783.99, 987.77, 1046.50].forEach((f, i) => {
+      this._marimba(f, 0.52, 0.11, i * 0.11);
+    });
+  }
+
+  playLose() {
+    if (!this.enabled || !this.ctx) return;
+    [440.00, 392.00, 329.63, 261.63].forEach((f, i) => {
+      this._marimba(f, 0.42, 0.08, i * 0.14);
+    });
+  }
+}
+
+/* ============================================================================
+   BGM PLAYER — 6 Theme-Matched Gapless WebAudio Loops + Smooth Crossfade
+   ============================================================================ */
+const THEME_BGM_META = {
+  warm:        { file: 'assets/bgm-warm.ogg',        label: '暖阳陶土 · 午后暖钢琴',   bpmMs: 3600, cutoff: 1700, detune: 0.0005, wave: 'sine' },
+  antigravity: { file: 'assets/bgm-antigravity.ogg', label: '反重力极光 · 失重微电子', bpmMs: 4000, cutoff: 1500, detune: 0.0010, wave: 'triangle' },
+  sakura:      { file: 'assets/bgm-sakura.ogg',      label: '樱花柔粉 · 唯美八音盒',   bpmMs: 3800, cutoff: 2000, detune: 0.0004, wave: 'sine' },
+  celadon:     { file: 'assets/bgm-celadon.ogg',     label: '青瓷茶韵 · 清冷竹笛',     bpmMs: 4400, cutoff: 1450, detune: 0.0006, wave: 'sine' },
+  dreamcore:   { file: 'assets/bgm-dreamcore.ogg',   label: '梦核午夜 · 慢板梦核',     bpmMs: 4700, cutoff: 1120, detune: 0.0020, wave: 'triangle' },
+  forest:      { file: 'assets/bgm-forest.ogg',      label: '雪松森林 · 静谧林音',     bpmMs: 5000, cutoff: 980,  detune: 0.0008, wave: 'sine' }
+};
+
+class BgmPlayer {
+  constructor(soundEngine) {
+    this.soundEngine = soundEngine;
+    this.enabled = true;
+    this.volume = 0.42;
+    this.currentTheme = 'warm';
+    this.bufferCache = {};   // theme -> AudioBuffer | null
+    this.activeSource = null;
+    this.activeGain = null;
+    this.isPlaying = false;
+    this.mode = 'none';      // 'file' | 'synth' | 'none'
+    this._synthTimer = null;
+    this._synthMaster = null;
+    this._synthFilter = null;
+    this._chordIdx = 0;
+    this._switchSeq = 0;
+    this.onStateChange = null;
+  }
+
+  getTrackLabel() {
+    return (THEME_BGM_META[this.currentTheme] || THEME_BGM_META.warm).label;
+  }
+
+  setEnabled(v) {
+    this.enabled = v;
+    if (v) this.start(this.currentTheme);
+    else this.stop();
+  }
+
+  setVolume(v) {
+    this.volume = Math.max(0, Math.min(1, v));
+    const ctx = this.soundEngine.ctx;
+    if (!ctx) return;
+    if (this.activeGain && this.isPlaying) {
+      this.activeGain.gain.setTargetAtTime(this.volume, ctx.currentTime, 0.06);
+    }
+    if (this._synthMaster && this.mode === 'synth' && this.isPlaying) {
+      this._synthMaster.gain.setTargetAtTime(this.volume * 0.34, ctx.currentTime, 0.08);
+    }
+  }
+
+  setTheme(theme) {
+    const safe = THEME_BGM_META[theme] ? theme : 'warm';
+    if (safe === this.currentTheme) return;
+    this.currentTheme = safe;
+    if (this.isPlaying && this.enabled) {
+      this._crossfadeTo(safe);
+    } else {
+      this._notify();
+    }
+  }
+
+  async _loadBuffer(theme) {
+    if (theme in this.bufferCache) return this.bufferCache[theme];
+    const meta = THEME_BGM_META[theme];
+    const ctx = this.soundEngine.init();
+    if (!meta || !ctx) return null;
+    try {
+      const res = await fetch(meta.file);
+      if (!res.ok) {
+        this.bufferCache[theme] = null;
+        return null;
+      }
+      const arr = await res.arrayBuffer();
+      const buf = await ctx.decodeAudioData(arr);
+      this.bufferCache[theme] = buf;
+      return buf;
+    } catch(e) {
+      this.bufferCache[theme] = null;
+      return null;
+    }
+  }
+
+  _fadeOutSource(src, gain, durSec = 0.42) {
+    const ctx = this.soundEngine.ctx;
+    if (!src || !gain || !ctx) return;
+    try {
+      const now = ctx.currentTime;
+      gain.gain.cancelScheduledValues(now);
+      gain.gain.setValueAtTime(Math.max(0.0001, gain.gain.value), now);
+      gain.gain.linearRampToValueAtTime(0.0001, now + durSec);
+      src.stop(now + durSec + 0.05);
+    } catch(e) {}
+  }
+
+  async _crossfadeTo(theme) {
+    const seq = ++this._switchSeq;
+    const ctx = this.soundEngine.init();
+    if (!ctx) return;
+
+    const prevSrc = this.activeSource;
+    const prevGain = this.activeGain;
+    this.activeSource = null;
+    this.activeGain = null;
+    this._stopSynth(true);
+
+    if (prevSrc && prevGain) {
+      this._fadeOutSource(prevSrc, prevGain, 0.45);
+    }
+
+    const buf = await this._loadBuffer(theme);
+    if (seq !== this._switchSeq || !this.enabled || !this.isPlaying) return;
+
+    if (buf) {
+      const src = ctx.createBufferSource();
+      src.buffer = buf;
+      src.loop = true; // Sample-accurate gapless loop!
+
+      const gain = ctx.createGain();
+      const now = ctx.currentTime;
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.linearRampToValueAtTime(Math.max(0.0001, this.volume), now + 0.65);
+
+      src.connect(gain);
+      gain.connect(ctx.destination);
+      src.start(now);
+
+      this.activeSource = src;
+      this.activeGain = gain;
+      this.mode = 'file';
+      this._notify();
+      return;
+    }
+
+    this._startThemedSynth(theme);
+  }
+
+  async start(theme) {
+    if (theme && THEME_BGM_META[theme]) this.currentTheme = theme;
+    if (!this.enabled || this.isPlaying) return;
+    this.soundEngine.init();
+    this.isPlaying = true;
+    await this._crossfadeTo(this.currentTheme);
+  }
+
+  stop() {
+    this._switchSeq++;
+    if (!this.isPlaying) {
+      this._notify();
+      return;
+    }
+    this.isPlaying = false;
+    if (this.activeSource && this.activeGain) {
+      this._fadeOutSource(this.activeSource, this.activeGain, 0.28);
+      this.activeSource = null;
+      this.activeGain = null;
+    }
+    this._stopSynth(true);
+    this._notify();
+  }
+
+  pauseForBackground() {
+    if (!this.isPlaying) return;
+    this._wasPlayingBeforeBg = true;
+    this.stop();
+  }
+
+  resumeFromBackground() {
+    if (this._wasPlayingBeforeBg && this.enabled) {
+      this._wasPlayingBeforeBg = false;
+      this.start(this.currentTheme);
+    }
+  }
+
+  _stopSynth(fadeOut) {
+    if (this._synthTimer) {
+      clearInterval(this._synthTimer);
+      this._synthTimer = null;
+    }
+    if (fadeOut && this._synthMaster && this.soundEngine.ctx) {
+      this._synthMaster.gain.setTargetAtTime(0.0001, this.soundEngine.ctx.currentTime, 0.12);
+    }
+  }
+
+  _startThemedSynth(theme) {
+    const ctx = this.soundEngine.init();
+    if (!ctx) return;
+    const meta = THEME_BGM_META[theme] || THEME_BGM_META.warm;
+
+    if (!this._synthMaster) {
+      this._synthMaster = ctx.createGain();
+      this._synthFilter = ctx.createBiquadFilter();
+      this._synthFilter.type = 'lowpass';
+      this._synthMaster.connect(this._synthFilter);
+      this._synthFilter.connect(ctx.destination);
+    }
+    this._synthFilter.frequency.setTargetAtTime(meta.cutoff, ctx.currentTime, 0.25);
+    this._synthMaster.gain.cancelScheduledValues(ctx.currentTime);
+    this._synthMaster.gain.setValueAtTime(0.0001, ctx.currentTime);
+    this._synthMaster.gain.linearRampToValueAtTime(this.volume * 0.34, ctx.currentTime + 0.9);
+
+    const isMajor = (theme === 'warm' || theme === 'sakura' || theme === 'celadon');
+    const chords = isMajor ? [
+      [130.81, 261.63, 329.63, 392.00, 493.88],
+      [110.00, 220.00, 261.63, 329.63, 392.00],
+      [87.31,  174.61, 220.00, 261.63, 392.00],
+      [98.00,  196.00, 246.94, 293.66, 392.00]
+    ] : [
+      [110.00, 220.00, 261.63, 329.63, 493.88],
+      [87.31,  174.61, 220.00, 261.63, 329.63],
+      [73.42,  146.83, 220.00, 261.63, 329.63],
+      [82.41,  164.81, 196.00, 246.94, 329.63]
+    ];
+    const bells = [523.25, 587.33, 659.25, 783.99, 880.00];
+
+    const playBar = () => {
+      if (!this.isPlaying || !ctx) return;
+      const now = ctx.currentTime;
+      const chord = chords[this._chordIdx % chords.length];
+      this._chordIdx++;
+      const dur = meta.bpmMs / 1000 + 0.7;
+
+      chord.forEach((freq, i) => {
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        osc.type = i === 0 ? 'sine' : meta.wave;
+        osc.frequency.setValueAtTime(freq * (1 + (i % 2 === 0 ? meta.detune : -meta.detune)), now);
+        const amp = i === 0 ? 0.21 : 0.09;
+        g.gain.setValueAtTime(0.0001, now);
+        g.gain.linearRampToValueAtTime(amp, now + 1.2);
+        g.gain.exponentialRampToValueAtTime(0.0008, now + dur);
+        osc.connect(g); g.connect(this._synthMaster);
+        osc.start(now); osc.stop(now + dur + 0.1);
+      });
+
+      const bellFreq = bells[Math.floor(Math.random() * bells.length)];
+      const bellDelay = 0.9 + Math.random() * 1.4;
+      const bOsc = ctx.createOscillator();
+      const bGain = ctx.createGain();
+      bOsc.type = 'sine';
+      bOsc.frequency.setValueAtTime(bellFreq, now + bellDelay);
+      bGain.gain.setValueAtTime(0.0001, now + bellDelay);
+      bGain.gain.linearRampToValueAtTime(0.055, now + bellDelay + 0.05);
+      bGain.gain.exponentialRampToValueAtTime(0.0006, now + bellDelay + 2.2);
+      bOsc.connect(bGain); bGain.connect(this._synthMaster);
+      bOsc.start(now + bellDelay); bOsc.stop(now + bellDelay + 2.3);
+    };
+
+    this.isPlaying = true;
+    this.mode = 'synth';
+    playBar();
+    this._synthTimer = setInterval(playBar, meta.bpmMs);
+    this._notify();
+  }
+
+  _notify() {
+    if (this.onStateChange) this.onStateChange(this.isPlaying, this.mode);
+  }
+}
+
+/* ============================================================================
+   PARTICLE & CONFETTI FX — Lightweight Canvas effects
+   ============================================================================ */
+class FxEngine {
+  constructor(boardCanvas, confettiCanvas) {
+    this.boardCanvas = boardCanvas;
+    this.bCtx = boardCanvas.getContext('2d');
+    this.confettiCanvas = confettiCanvas;
+    this.cCtx = confettiCanvas.getContext('2d');
+    this.particles = [];
+    this.confetti = [];
+    this.runningBoard = false;
+    this.runningConfetti = false;
+  }
+
+  _getPalette() {
+    const raw = getComputedStyle(document.documentElement).getPropertyValue('--particle-palette').trim();
+    return raw ? raw.split(',').map(s => s.trim()) : ['#F3C952', '#E58652', '#FFFFFF'];
+  }
+
+  resizeBoard() {
+    const rect = this.boardCanvas.getBoundingClientRect();
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    this.boardCanvas.width = Math.max(1, Math.round(rect.width * dpr));
+    this.boardCanvas.height = Math.max(1, Math.round(rect.height * dpr));
+    this.bCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  burst(x, y, intensity = 1) {
+    this.resizeBoard();
+    const colors = this._getPalette();
+    const count = Math.min(20, 7 + intensity * 4);
+    for (let i = 0; i < count; i++) {
+      const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.45;
+      const speed = (1.4 + Math.random() * 2.8) * (0.85 + intensity * 0.18);
+      this.particles.push({
+        x: x + 14, y: y + 14, // +14 matches inset:-14px offset
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed - 0.5,
+        r: 2.2 + Math.random() * 2.6,
+        alpha: 0.95,
+        decay: 0.024 + Math.random() * 0.018,
+        color: colors[i % colors.length]
+      });
+    }
+    if (!this.runningBoard) {
+      this.runningBoard = true;
+      this._tickBoard();
+    }
+  }
+
+  _tickBoard() {
+    const ctx = this.bCtx;
+    ctx.clearRect(0, 0, this.boardCanvas.width, this.boardCanvas.height);
+    for (let i = this.particles.length - 1; i >= 0; i--) {
+      const p = this.particles[i];
+      p.x += p.vx; p.y += p.vy;
+      p.vx *= 0.94; p.vy = p.vy * 0.94 + 0.05;
+      p.alpha -= p.decay;
+      if (p.alpha <= 0) {
+        this.particles.splice(i, 1);
+        continue;
+      }
+      ctx.globalAlpha = p.alpha;
+      ctx.fillStyle = p.color;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+    if (this.particles.length > 0) {
+      requestAnimationFrame(() => this._tickBoard());
+    } else {
+      this.runningBoard = false;
+    }
+  }
+
+  celebrate() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    this.confettiCanvas.width = Math.round(window.innerWidth * dpr);
+    this.confettiCanvas.height = Math.round(window.innerHeight * dpr);
+    this.cCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const colors = this._getPalette();
+    for (let i = 0; i < 65; i++) {
+      this.confetti.push({
+        x: window.innerWidth * (0.15 + Math.random() * 0.7),
+        y: -10 - Math.random() * 80,
+        vx: (Math.random() - 0.5) * 4.5,
+        vy: 2.2 + Math.random() * 3.8,
+        w: 6 + Math.random() * 5,
+        h: 4 + Math.random() * 4,
+        rot: Math.random() * Math.PI * 2,
+        vrot: (Math.random() - 0.5) * 0.22,
+        alpha: 1,
+        color: colors[i % colors.length]
+      });
+    }
+    if (!this.runningConfetti) {
+      this.runningConfetti = true;
+      this._tickConfetti();
+    }
+  }
+
+  _tickConfetti() {
+    const ctx = this.cCtx;
+    ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+    for (let i = this.confetti.length - 1; i >= 0; i--) {
+      const c = this.confetti[i];
+      c.x += c.vx; c.y += c.vy;
+      c.vy += 0.06; c.vx *= 0.99; c.rot += c.vrot;
+      if (c.y > window.innerHeight * 0.75) c.alpha -= 0.025;
+      if (c.alpha <= 0 || c.y > window.innerHeight + 20) {
+        this.confetti.splice(i, 1);
+        continue;
+      }
+      ctx.save();
+      ctx.globalAlpha = c.alpha;
+      ctx.translate(c.x, c.y);
+      ctx.rotate(c.rot);
+      ctx.fillStyle = c.color;
+      ctx.fillRect(-c.w / 2, -c.h / 2, c.w, c.h);
+      ctx.restore();
+    }
+    if (this.confetti.length > 0) {
+      requestAnimationFrame(() => this._tickConfetti());
+    } else {
+      this.runningConfetti = false;
+      ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
     }
   }
 }
 
-/* =================================================================================
-   SAVE MANAGER — localStorage multi-slot persistence
-   ================================================================================= */
+/* ============================================================================
+   SAVE MANAGER, STATS TRACKER & SETTINGS MANAGER
+   ============================================================================ */
 class SaveManager {
-  constructor() {
-    this.key = '2048_saves';
-    this.maxSlots = 5;
-  }
-
-  _read() {
-    try {
-      const data = localStorage.getItem(this.key);
-      return data ? JSON.parse(data) : [];
-    } catch(e) { return []; }
-  }
-
-  _write(saves) {
-    try { localStorage.setItem(this.key, JSON.stringify(saves)); } catch(e) {}
-  }
-
+  constructor() { this.key = '2048_saves'; this.maxSlots = 5; }
+  _read() { try { const d = localStorage.getItem(this.key); return d ? JSON.parse(d) : []; } catch(e) { return []; } }
+  _write(s) { try { localStorage.setItem(this.key, JSON.stringify(s)); } catch(e) {} }
   autoSave(state, theme) {
     const saves = this._read();
-    const slot = {
-      id: 0,
-      name: '自动存档',
-      state: { ...state, startTime: undefined, elapsedTime: state.elapsedTime || 0 },
-      theme,
-      timestamp: Date.now()
-    };
+    const slot = { id: 0, name: '自动存档', state: { ...state, startTime: undefined, elapsedTime: state.elapsedTime || 0 }, theme, timestamp: Date.now() };
     const idx = saves.findIndex(s => s.id === 0);
-    if (idx >= 0) saves[idx] = slot;
-    else saves.unshift(slot);
+    if (idx >= 0) saves[idx] = slot; else saves.unshift(slot);
     this._write(saves);
   }
-
   manualSave(slotId, state, theme, name) {
     const saves = this._read();
-    const slot = {
-      id: slotId,
-      name: name || `存档 ${slotId}`,
-      state: { ...state, startTime: undefined, elapsedTime: state.elapsedTime || 0 },
-      theme,
-      timestamp: Date.now()
-    };
+    const slot = { id: slotId, name: name || `存档 ${slotId}`, state: { ...state, startTime: undefined, elapsedTime: state.elapsedTime || 0 }, theme, timestamp: Date.now() };
     const idx = saves.findIndex(s => s.id === slotId);
-    if (idx >= 0) saves[idx] = slot;
-    else saves.push(slot);
+    if (idx >= 0) saves[idx] = slot; else saves.push(slot);
     if (saves.length > this.maxSlots) saves.splice(this.maxSlots);
     this._write(saves);
   }
-
-  loadSlot(slotId) {
-    const saves = this._read();
-    return saves.find(s => s.id === slotId) || null;
-  }
-
-  deleteSlot(slotId) {
-    const saves = this._read().filter(s => s.id !== slotId);
-    this._write(saves);
-  }
-
+  loadSlot(slotId) { return this._read().find(s => s.id === slotId) || null; }
+  deleteSlot(slotId) { this._write(this._read().filter(s => s.id !== slotId)); }
   getAllSlots() {
     const saves = this._read();
-    const slots = [];
-    for (let i = 0; i < this.maxSlots; i++) {
-      const s = saves.find(s => s.id === i);
-      slots.push(s ? { ...s } : { id: i, empty: true });
-    }
-    return slots;
+    return Array.from({ length: this.maxSlots }, (_, i) => {
+      const s = saves.find(x => x.id === i);
+      return s ? { ...s } : { id: i, empty: true };
+    });
   }
-
-  hasAutoSave() {
-    return this._read().some(s => s.id === 0);
-  }
-
-  getAutoSave() {
-    return this.loadSlot(0);
-  }
+  hasAutoSave() { return this._read().some(s => s.id === 0); }
+  getAutoSave() { return this.loadSlot(0); }
 }
 
-/* =================================================================================
-   STATS TRACKER — high scores, history, leaderboard
-   ================================================================================= */
 class StatsTracker {
-  constructor() {
-    this.key = '2048_stats';
-  }
-
+  constructor() { this.key = '2048_stats'; }
   _read() {
     try {
-      const data = localStorage.getItem(this.key);
-      return data ? JSON.parse(data) : { highScore: 0, highestTile: 0, totalGamesPlayed: 0, totalWins: 0, history: [] };
+      const d = localStorage.getItem(this.key);
+      return d ? JSON.parse(d) : { highScore: 0, highestTile: 0, totalGamesPlayed: 0, totalWins: 0, history: [] };
     } catch(e) { return { highScore: 0, highestTile: 0, totalGamesPlayed: 0, totalWins: 0, history: [] }; }
   }
-
-  _write(stats) {
-    try { localStorage.setItem(this.key, JSON.stringify(stats)); } catch(e) {}
-  }
-
+  _write(s) { try { localStorage.setItem(this.key, JSON.stringify(s)); } catch(e) {} }
   recordGame(state, won) {
     const stats = this._read();
     stats.totalGamesPlayed++;
     if (won) stats.totalWins++;
-
     const score = state.score;
     const highestTile = state.getHighestTile();
     const duration = state.elapsedTime || state.getElapsedMs();
-
     if (score > stats.highScore) stats.highScore = score;
     if (highestTile > stats.highestTile) stats.highestTile = highestTile;
-
-    stats.history.unshift({
-      date: Date.now(),
-      score,
-      steps: state.steps,
-      duration,
-      highestTile,
-      size: state.size,
-      won
-    });
-
-    // Keep last 50 entries
+    stats.history.unshift({ date: Date.now(), score, steps: state.steps, duration, highestTile, size: state.size, won });
     if (stats.history.length > 50) stats.history = stats.history.slice(0, 50);
-
     this._write(stats);
     return stats;
   }
-
   getStats() { return this._read(); }
-  getHighScore() { return this._read().highScore || 0; }
-  getHighestTile() { return this._read().highestTile || 0; }
   getHistory() { return this._read().history || []; }
 }
 
-/* =================================================================================
-   SETTINGS MANAGER — user preferences
-   ================================================================================= */
+const VALID_THEMES = ['warm', 'antigravity', 'sakura', 'celadon', 'dreamcore', 'forest'];
+const LEGACY_THEME_MAP = { classic: 'warm', dark: 'antigravity', minimal: 'celadon', huawei: 'dreamcore' };
+const THEME_META_COLOR = { warm: '#F4EAE0', antigravity: '#080C18', sakura: '#FBEBF0', celadon: '#E6EFEA', dreamcore: '#121024', forest: '#0E1813' };
+
 class SettingsManager {
   constructor() {
     this.key = '2048_settings';
     this.defaults = {
-      theme: 'classic',
+      theme: 'warm',
       soundEnabled: true,
+      bgmEnabled: true,
+      bgmVolume: 42,
       animationEnabled: true,
       scorePopupEnabled: true,
       hapticEnabled: true,
       gridSize: 4
     };
   }
-
+  normalizeTheme(t) {
+    if (VALID_THEMES.includes(t)) return t;
+    if (LEGACY_THEME_MAP[t]) return LEGACY_THEME_MAP[t];
+    return 'warm';
+  }
   getAll() {
     try {
-      const data = localStorage.getItem(this.key);
-      return data ? { ...this.defaults, ...JSON.parse(data) } : { ...this.defaults };
+      const d = localStorage.getItem(this.key);
+      const merged = d ? { ...this.defaults, ...JSON.parse(d) } : { ...this.defaults };
+      merged.theme = this.normalizeTheme(merged.theme);
+      return merged;
     } catch(e) { return { ...this.defaults }; }
   }
-
   get(key) { return this.getAll()[key]; }
   set(key, value) {
-    const settings = this.getAll();
-    settings[key] = value;
-    try { localStorage.setItem(this.key, JSON.stringify(settings)); } catch(e) {}
+    const s = this.getAll();
+    s[key] = value;
+    try { localStorage.setItem(this.key, JSON.stringify(s)); } catch(e) {}
   }
 }
 
-/* =================================================================================
-   MAIN APP — ties everything together, handles DOM & rendering
-   ================================================================================= */
+/* ============================================================================
+   MAIN APP
+   ============================================================================ */
 class App {
   constructor() {
     this.engine = new GameEngine(4);
     this.sound = new SoundEngine();
+    this.bgm = new BgmPlayer(this.sound);
     this.saves = new SaveManager();
     this.stats = new StatsTracker();
     this.settings = new SettingsManager();
-    this.tileElements = {};    // DOM pool keyed by tile ID
-    this._haptics = null;     // Capacitor haptics plugin (APK only)
-
-    this.currentTheme = 'classic';
+    this.tileElements = {};
+    this.currentTheme = 'warm';
     this.timerInterval = null;
     this.isPaused = false;
     this.lastComboToast = 0;
+    this.displayedScore = 0;
+    this.recordCelebrated = false;
 
-    // Bind DOM refs
     this.$ = (sel) => document.querySelector(sel);
     this.$$ = (sel) => document.querySelectorAll(sel);
+    this.fx = new FxEngine(this.$('#fxCanvas'), this.$('#confettiCanvas'));
 
     this.init();
   }
 
   init() {
-    // Load settings
     const cfg = this.settings.getAll();
     this.currentTheme = cfg.theme;
-    this.sound.enabled = cfg.soundEnabled;
-    const animOn = cfg.animationEnabled;
-    const gridSize = cfg.gridSize;
+    this.sound.setEnabled(cfg.soundEnabled);
+    this.bgm.enabled = cfg.bgmEnabled;
+    this.bgm.setVolume((cfg.bgmVolume ?? 42) / 100);
+    this.bgm.onStateChange = (playing, mode) => this._syncBgmUi(playing, mode);
 
-    // Apply theme
-    document.documentElement.setAttribute('data-theme', this.currentTheme);
-    if (!animOn) document.body.classList.add('no-anim');
+    this._applyTheme(this.currentTheme, false);
+    if (!cfg.animationEnabled) document.body.classList.add('no-anim');
 
-    // Build background cells
-    this._buildBoardBg(gridSize);
-
-    // Bind events
+    this._buildBoardBg(cfg.gridSize);
     this._bindInput();
     this._bindButtons();
+    this._bindLifecycle();
 
-    // Check for auto-save (returns true if restore modal shown)
-    const showingRestore = this._checkAutoSave(gridSize);
-
-    // Update UI
-    this._updateScores();
+    const showingRestore = this._checkAutoSave(cfg.gridSize);
+    this._updateScores(false);
+    this._updateUndoBadge();
     this._updateModeBadge();
 
     if (!showingRestore) {
@@ -949,17 +1971,32 @@ class App {
       this._startTimer();
     }
 
-    // Sync settings panel
     this._syncSettingsPanel();
-
-    // Version toast (show immediately if just updated)
     this._showVersionToast();
-
-    // Check for update after startup (don't block)
     setTimeout(() => this._checkForUpdate(), 3000);
   }
 
-  // ---- Board Rendering ----
+  _applyTheme(theme, persist = true) {
+    const safe = this.settings.normalizeTheme(theme);
+    this.currentTheme = safe;
+    document.documentElement.setAttribute('data-theme', safe);
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute('content', THEME_META_COLOR[safe] || '#F4EAE0');
+    if (persist) this.settings.set('theme', safe);
+    this.bgm.setTheme(safe);
+  }
+
+  // ---- Geometry & Board Rendering (GPU translate3d) ----
+  _getBoardMetrics() {
+    const container = this.$('#boardContainer');
+    const size = this.engine.size;
+    const containerW = container.clientWidth;
+    const gap = size === 4 ? 10 : size === 5 ? 8 : 6;
+    const padding = gap;
+    const cellW = (containerW - padding * 2 - gap * (size - 1)) / size;
+    return { containerW, gap, padding, cellW, size };
+  }
+
   _buildBoardBg(size) {
     const bg = this.$('#boardBg');
     bg.className = 'board-bg size-' + size;
@@ -971,24 +2008,41 @@ class App {
     }
   }
 
+  _setTileFont(inner, value, size) {
+    if (value >= 10000) inner.style.fontSize = (size === 4 ? '21px' : size === 5 ? '17px' : '13px');
+    else if (value >= 1000) inner.style.fontSize = (size === 4 ? '26px' : size === 5 ? '21px' : '15px');
+    else inner.style.fontSize = '';
+  }
+
   _renderBoard() {
     const layer = this.$('#tileLayer');
-    const container = this.$('#boardContainer');
-    const size = this.engine.size;
-    const containerW = container.clientWidth;
+    const { containerW, gap, padding, cellW, size } = this._getBoardMetrics();
     if (containerW <= 0) return;
-    const gap = size === 4 ? (containerW > 400 ? 10 : 8) : size === 5 ? (containerW > 400 ? 8 : 6) : (containerW > 400 ? 6 : 4);
-    const padding = gap;
-    const cellW = (containerW - padding * 2 - gap * (size - 1)) / size;
 
     const currentTiles = this.engine.getTileList();
     const seen = {};
-    const mergePositions = this.engine.lastMergePositions || [];
-    const mergeIdSet = new Set(mergePositions.map(m => m.id));
-    const mergedOldIds = this.engine._mergedIds || new Set();
-    const movedFrom = this.engine._tileMovedFrom || {};
+    const mergeIdSet = new Set((this.engine.lastMergePositions || []).map(m => m.id));
+    const mergedTransitions = this.engine._mergedTransitions || [];
     const newTile = this.engine.lastNewTile;
 
+    // 1. Animate dying (consumed) tiles smoothly into their merge destination before removing
+    const dyingMap = new Map();
+    for (const tr of mergedTransitions) {
+      dyingMap.set(String(tr.id), tr);
+    }
+    for (const [id, el] of Object.entries(this.tileElements)) {
+      if (dyingMap.has(id)) {
+        const tr = dyingMap.get(id);
+        const tx = padding + tr.toCol * (cellW + gap);
+        const ty = padding + tr.toRow * (cellW + gap);
+        el.classList.add('tile-dying');
+        el.style.transform = `translate3d(${tx}px, ${ty}px, 0)`;
+        delete this.tileElements[id];
+        setTimeout(() => { if (el.parentNode) el.remove(); }, 130);
+      }
+    }
+
+    // 2. Position / create active tiles
     for (const t of currentTiles) {
       seen[t.id] = true;
       const x = padding + t.col * (cellW + gap);
@@ -996,203 +2050,261 @@ class App {
       let el = this.tileElements[t.id];
 
       if (!el) {
-        // New tile element
         el = document.createElement('div');
-        el.className = 'tile size-' + size + ' ' + this._tileClass(t.value);
+        el.className = `tile size-${size} ${this._tileClass(t.value)}`;
         el.style.width = cellW + 'px';
         el.style.height = cellW + 'px';
-        el.style.willChange = 'left,top,transform';
-        el.textContent = t.value;
-        el.style.left = x + 'px';
-        el.style.top  = y + 'px';
+        el.style.transform = `translate3d(${x}px, ${y}px, 0)`;
 
-        // Is it a merged result?
-        if (mergeIdSet.has(t.id)) {
-          el.classList.add('tile-merged');
-        }
-        // Is it a newly spawned tile?
-        if (newTile && newTile.id === t.id) {
-          el.classList.add('tile-new');
-        }
-        // Adjust font for large numbers
-        if (t.value >= 10000) el.style.fontSize = (size === 4 ? '22px' : size === 5 ? '18px' : '14px');
-        else if (t.value >= 1000) el.style.fontSize = (size === 4 ? '26px' : size === 5 ? '22px' : '16px');
-        else el.style.fontSize = '';
+        const inner = document.createElement('div');
+        inner.className = 'tile-inner';
+        inner.textContent = t.value;
+        this._setTileFont(inner, t.value, size);
+        el.appendChild(inner);
+
+        if (mergeIdSet.has(t.id)) el.classList.add('tile-merged');
+        if (newTile && newTile.id === t.id) el.classList.add('tile-new');
 
         this.tileElements[t.id] = el;
         layer.appendChild(el);
       } else {
-        // Existing tile — update position (triggers CSS transition = smooth slide)
-        el.style.left = x + 'px';
-        el.style.top  = y + 'px';
         el.style.width = cellW + 'px';
         el.style.height = cellW + 'px';
-        // Update value class and text if changed
-        const newClass = 'tile size-' + size + ' ' + this._tileClass(t.value);
-        if (el.className !== newClass) {
-          el.className = newClass;
-          el.textContent = t.value;
-          if (t.value >= 10000) el.style.fontSize = (size === 4 ? '22px' : size === 5 ? '18px' : '14px');
-          else if (t.value >= 1000) el.style.fontSize = (size === 4 ? '26px' : size === 5 ? '22px' : '16px');
+        el.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+        el.classList.remove('tile-new', 'tile-merged');
+        const inner = el.firstElementChild;
+        const baseCls = `tile size-${size} ${this._tileClass(t.value)}`;
+        if (el.className !== baseCls) {
+          el.className = baseCls;
+          inner.textContent = t.value;
+          this._setTileFont(inner, t.value, size);
         }
-        // If this tile is the result of a merge, add merge animation
         if (mergeIdSet.has(t.id)) {
-          el.classList.add('tile-merged');
-          // Restart animation by forcing reflow
-          void el.offsetWidth;
-          el.classList.remove('tile-merged');
           void el.offsetWidth;
           el.classList.add('tile-merged');
         }
       }
     }
 
-    // Remove elements for tiles that no longer exist (merged away)
+    // 3. Remove any remaining stale tiles (e.g., after undo/restore)
     for (const [id, el] of Object.entries(this.tileElements)) {
       if (!seen[id]) {
         el.remove();
         delete this.tileElements[id];
       }
     }
-
-    // Clean up old merged IDs from pool that weren't removed above
-    for (const id of mergedOldIds) {
-      if (this.tileElements[id] && !seen[id]) {
-        this.tileElements[id].remove();
-        delete this.tileElements[id];
-      }
-    }
   }
 
   _tileClass(value) {
-    if (value <= 2048) return 'tile-' + value;
-    return 'tile-super';
+    return value <= 2048 ? 'tile-' + value : 'tile-super';
   }
 
-  // ---- Input Handling ----
+  // ---- Input & Smooth Tactile Feel ----
   _bindInput() {
     const container = this.$('#boardContainer');
-    let startX = 0, startY = 0, tracking = false;
+    let startX = 0, startY = 0, tracking = false, movedOnce = false;
+
+    const unlockAudio = () => {
+      this.sound.init();
+      if (this.bgm.enabled && !this.bgm.isPlaying) {
+        this.bgm.start();
+      }
+    };
 
     container.addEventListener('touchstart', (e) => {
-      this.sound.init();
+      unlockAudio();
+      if (e.touches.length !== 1) return;
       startX = e.touches[0].clientX;
       startY = e.touches[0].clientY;
       tracking = true;
+      movedOnce = false;
     }, { passive: true });
 
     container.addEventListener('touchmove', (e) => {
       if (!tracking) return;
       const dx = e.touches[0].clientX - startX;
       const dy = e.touches[0].clientY - startY;
-      // Prevent scroll if swiping on board
-      if (Math.abs(dx) > 10 || Math.abs(dy) > 10) {
+      if (Math.abs(dx) > 8 || Math.abs(dy) > 8) {
         e.preventDefault();
+      }
+      // Instant responsive trigger once swipe passes 28px cleanly
+      if (!movedOnce && (Math.abs(dx) >= 28 || Math.abs(dy) >= 28)) {
+        const ratio = Math.max(Math.abs(dx), Math.abs(dy)) / (Math.min(Math.abs(dx), Math.abs(dy)) + 1);
+        if (ratio >= 1.35) {
+          movedOnce = true;
+          const dir = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up');
+          this._doMove(dir);
+        }
       }
     }, { passive: false });
 
     container.addEventListener('touchend', (e) => {
       if (!tracking) return;
       tracking = false;
+      if (movedOnce) return;
       const dx = e.changedTouches[0].clientX - startX;
       const dy = e.changedTouches[0].clientY - startY;
-      const threshold = 30;
-
-      if (Math.abs(dx) < threshold && Math.abs(dy) < threshold) return;
-
-      let direction;
-      if (Math.abs(dx) > Math.abs(dy)) {
-        direction = dx > 0 ? 'right' : 'left';
-      } else {
-        direction = dy > 0 ? 'down' : 'up';
-      }
-      this._doMove(direction);
+      if (Math.abs(dx) < 20 && Math.abs(dy) < 20) return;
+      const dir = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up');
+      this._doMove(dir);
     });
 
-    // Keyboard support for desktop testing
+    // Mouse drag support for desktop preview & testing
+    let mouseDown = false, mX = 0, mY = 0;
+    container.addEventListener('mousedown', (e) => {
+      unlockAudio();
+      mouseDown = true; mX = e.clientX; mY = e.clientY;
+    });
+    window.addEventListener('mouseup', (e) => {
+      if (!mouseDown) return;
+      mouseDown = false;
+      const dx = e.clientX - mX, dy = e.clientY - mY;
+      if (Math.abs(dx) < 24 && Math.abs(dy) < 24) return;
+      const dir = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up');
+      this._doMove(dir);
+    });
+
+    // Keyboard support
     document.addEventListener('keydown', (e) => {
-      const map = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right' };
-      if (map[e.key]) {
+      const map = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right', w: 'up', s: 'down', a: 'left', d: 'right' };
+      const dir = map[e.key] || map[e.key.toLowerCase()];
+      if (dir) {
         e.preventDefault();
-        this.sound.init();
-        this._doMove(map[e.key]);
+        unlockAudio();
+        this._doMove(dir);
+      }
+    });
+  }
+
+  _bindLifecycle() {
+    let resizeTimer = null;
+    const onResize = () => {
+      this._renderBoard();
+      this.fx.resizeBoard();
+    };
+    if (typeof ResizeObserver !== 'undefined') {
+      const ro = new ResizeObserver(() => onResize());
+      ro.observe(this.$('#boardContainer'));
+    }
+    window.addEventListener('resize', () => {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(onResize, 40);
+    });
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) {
+        this._pauseTimer();
+        this.bgm.pauseForBackground();
+      } else {
+        if (!this.engine.gameOver && this.$('#settingsPanel').classList.contains('open') === false) {
+          this._resumeTimer();
+        }
+        this.bgm.resumeFromBackground();
       }
     });
   }
 
   // ---- Game Actions ----
+  _triggerWallBump(direction) {
+    if (this.settings.get('animationEnabled')) {
+      const c = this.$('#boardContainer');
+      const cls = 'board-bump-' + direction;
+      c.classList.remove('board-bump-left', 'board-bump-right', 'board-bump-up', 'board-bump-down');
+      void c.offsetWidth;
+      c.classList.add(cls);
+      setTimeout(() => c.classList.remove(cls), 180);
+    }
+    this.sound.playBump();
+    this._haptic(12);
+  }
+
   _doMove(direction) {
     if (this.engine.gameOver) return;
+    const prevBest = Math.max(this.stats.getStats().highScore, this.engine.score);
     const result = this.engine.move(direction);
 
-    if (result.moved) {
-      // Sound
-      if (result.merges.length > 0) {
-        if (result.merges.length >= 3) {
-          this.sound.play('combo');
-          this._showCombo(result.merges.length);
-        } else {
-          this.sound.play('merge');
-        }
-        // Score popups
-        for (const merge of result.merges) {
-          this._showScorePopup(merge.value, merge.row, merge.col);
-        }
-      } else {
-        this.sound.play('move');
+    if (!result.moved) {
+      this._triggerWallBump(direction);
+      return;
+    }
+
+    // Audio & Visual feedback
+    if (result.merges.length > 0) {
+      const maxMerged = Math.max(...result.merges.map(m => m.value));
+      this.sound.playMerge(maxMerged, result.merges.length);
+
+      if (result.merges.length >= 3) {
+        this._showCombo(result.merges.length);
       }
 
-      // Haptic (all moves, not just merges)
-      if (this.settings.get('hapticEnabled')) {
-        const count = result.merges.length;
-        if (count === 0) {
-          this._haptic(25);
-        } else if (count === 1) {
-          this._haptic(50);
-        } else if (count === 2) {
-          this._haptic([40, 30, 40]);
-        } else {
-          this._haptic([45, 25, 45, 25, 70]);
+      const { padding, gap, cellW } = this._getBoardMetrics();
+      const animOn = this.settings.get('animationEnabled');
+
+      for (const merge of result.merges) {
+        this._showScorePopup(merge.value, merge.row, merge.col);
+        if (animOn && (merge.value >= 16 || result.merges.length >= 2)) {
+          const cx = padding + merge.col * (cellW + gap) + cellW / 2;
+          const cy = padding + merge.row * (cellW + gap) + cellW / 2;
+          const power = merge.value >= 256 ? 3 : merge.value >= 64 ? 2 : 1;
+          this.fx.burst(cx, cy, power);
         }
       }
 
-      // Render
-      this._renderBoard();
-      this._updateScores();
-      this._updateStats();
-
-      // Auto-save
-      this._autoSave();
-
-      // Check win/lose
-      if (this.engine.hasWon && !this.engine.wonContinue) {
-        setTimeout(() => this._showWin(), 300);
-      } else if (this.engine.gameOver) {
-        setTimeout(() => this._showLose(), 400);
+      // Celebrate breaking an existing record (once per game, when previous best > 500)
+      if (!this.recordCelebrated && prevBest >= 500 && this.engine.score > prevBest && animOn) {
+        this.recordCelebrated = true;
+        this.fx.celebrate();
+        this._showToast('突破历史最高分！');
       }
+    } else {
+      this.sound.playMove();
+    }
+
+    // Layered Haptics
+    if (this.settings.get('hapticEnabled')) {
+      const count = result.merges.length;
+      if (count === 0) this._haptic(16);
+      else if (count === 1) this._haptic(34);
+      else if (count === 2) this._haptic([28, 24, 34]);
+      else this._haptic([32, 22, 36, 22, 54]);
+    }
+
+    this._renderBoard();
+    this._updateScores(true);
+    this._updateStats();
+    this._updateUndoBadge();
+    this._autoSave();
+
+    if (this.engine.hasWon && !this.engine.wonContinue) {
+      setTimeout(() => this._showWin(), 320);
+    } else if (this.engine.gameOver) {
+      setTimeout(() => this._showLose(), 380);
     }
   }
 
   _undo() {
     if (this.engine.undo()) {
-      this.sound.play('move');
+      this.sound.playMove();
+      this._haptic(18);
       this._renderBoard();
-      this._updateScores();
+      this._updateScores(false);
       this._updateStats();
+      this._updateUndoBadge();
       this._autoSave();
     }
   }
 
   newGame(size) {
-    // Clear tile DOM pool
     for (const el of Object.values(this.tileElements)) el.remove();
     this.tileElements = {};
+    this.recordCelebrated = false;
     const s = size || this.engine.size;
     this.engine.init(s);
     this._buildBoardBg(s);
     this._renderBoard();
-    this._updateScores();
+    this._updateScores(false);
     this._updateStats();
+    this._updateUndoBadge();
     this._updateModeBadge();
     this._startTimer();
     this._autoSave();
@@ -1202,52 +2314,43 @@ class App {
   _showWin() {
     this._pauseTimer();
     this.$('#winModal').classList.remove('hidden');
-    this.sound.play('win');
-    this._haptic([60, 40, 60, 40, 120]);
+    this.sound.playWin();
+    this._haptic([50, 35, 50, 35, 100]);
+    if (this.settings.get('animationEnabled')) this.fx.celebrate();
   }
 
   _showLose() {
     this._pauseTimer();
-    // Record game
     this.stats.recordGame(this.engine, false);
-    this._updateScores();
-
+    this._updateScores(false);
     const msg = this.engine.getHighestTile();
-    this.$('#loseMsg').textContent = `没有可移动的方块了 | 最高方块: ${msg}`;
+    this.$('#loseMsg').textContent = `最终得分 ${this.engine.score} · 最高方块 ${msg}`;
     this.$('#loseModal').classList.remove('hidden');
-    this.sound.play('lose');
-    this._haptic([80, 60, 80, 60, 200]);
+    this.sound.playLose();
+    this._haptic([70, 50, 70, 50, 140]);
   }
 
-  // ---- Combo Effect ----
+  // ---- Popups & Toasts ----
   _showCombo(count) {
     const now = Date.now();
-    if (now - this.lastComboToast < 500) return; // throttle
+    if (now - this.lastComboToast < 480) return;
     this.lastComboToast = now;
-
     const toast = this.$('#comboToast');
-    const texts = { 3: '🔥 三连击！', 4: '💥 四连击！', 5: '⚡ 超级连击！' };
-    toast.textContent = texts[count] || `✨ ${count}连击！`;
+    const texts = { 3: '三连合并！', 4: '四连暴击！', 5: '超级连击！' };
+    toast.textContent = texts[count] || `${count} 连击！`;
     toast.classList.remove('show', 'pop');
-    void toast.offsetWidth; // reflow
+    void toast.offsetWidth;
     toast.classList.add('show');
-
-    setTimeout(() => {
-      toast.classList.add('pop');
-    }, 800);
+    setTimeout(() => toast.classList.add('pop'), 850);
   }
 
   _showScorePopup(value, row, col) {
     if (!this.settings.get('scorePopupEnabled')) return;
     const container = this.$('#boardContainer');
-    const size = this.engine.size;
-    const containerW = container.clientWidth;
+    const { containerW, gap, padding, cellW } = this._getBoardMetrics();
     if (containerW <= 0) return;
-    const gap = size === 4 ? (containerW > 400 ? 10 : 8) : size === 5 ? (containerW > 400 ? 8 : 6) : (containerW > 400 ? 6 : 4);
-    const padding = gap;
-    const cellW = (containerW - padding * 2 - gap * (size - 1)) / size;
     const x = padding + col * (cellW + gap) + cellW / 2;
-    const y = padding + row * (cellW + gap);
+    const y = padding + row * (cellW + gap) + cellW * 0.18;
 
     const el = document.createElement('div');
     el.className = 'score-popup';
@@ -1255,19 +2358,24 @@ class App {
     el.style.left = x + 'px';
     el.style.top = y + 'px';
     container.appendChild(el);
-
     void el.offsetWidth;
     el.classList.add('show');
-
     setTimeout(() => {
       el.classList.add('pop');
-      setTimeout(() => {
-        if (el.parentNode) el.parentNode.removeChild(el);
-      }, 400);
-    }, 600);
+      setTimeout(() => { if (el.parentNode) el.remove(); }, 360);
+    }, 520);
   }
 
-  // ---- Update check (GitHub Releases) ----
+  _showToast(text) {
+    document.querySelectorAll('.version-toast').forEach(el => el.remove());
+    const toast = document.createElement('div');
+    toast.className = 'version-toast';
+    toast.textContent = text;
+    document.body.appendChild(toast);
+    setTimeout(() => { if (toast.parentNode) toast.remove(); }, 2200);
+  }
+
+  // ---- Update Check (GitHub Releases) ----
   _getLocalVersion() {
     return (document.querySelector('meta[name="app-version"]')?.content || '1.0.0').replace(/^v/i, '').trim();
   }
@@ -1289,10 +2397,7 @@ class App {
       cache: 'no-cache',
       headers: { 'Accept': 'application/vnd.github+json' }
     })
-      .then(r => {
-        if (!r.ok) throw new Error('HTTP ' + r.status);
-        return r.json();
-      })
+      .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
       .then(data => {
         const version = (data.tag_name || '').replace(/^v/i, '').trim();
         const apkAsset = (data.assets || []).find(a => a.name && a.name.toLowerCase().endsWith('.apk'));
@@ -1303,9 +2408,7 @@ class App {
 
   _openDownloadUrl(url) {
     const win = window.open(url, '_blank', 'noopener');
-    if (!win) {
-      window.location.href = url;
-    }
+    if (!win) window.location.href = url;
   }
 
   _checkForUpdate() {
@@ -1316,7 +2419,7 @@ class App {
           this._showUpdateBanner(release.version, release.url);
         }
       })
-      .catch(() => { /* offline or rate-limited — ignore */ });
+      .catch(() => {});
   }
 
   _showUpdateBanner(version, url) {
@@ -1324,48 +2427,35 @@ class App {
     if (oldBanner) oldBanner.remove();
     const banner = document.createElement('div');
     banner.className = 'update-banner';
-    banner.innerHTML = `<span>🔄 发现新版本 v${this._esc(version)}</span><button class="btn-update">下载安装</button>`;
-    banner.querySelector('.btn-update').addEventListener('click', () => {
-      this._openDownloadUrl(url);
-    });
+    banner.innerHTML = `<span>发现新版本 v${this._escHtml(version)}</span><button class="btn-update">下载安装</button>`;
+    banner.querySelector('.btn-update').addEventListener('click', () => this._openDownloadUrl(url));
     document.body.appendChild(banner);
-    setTimeout(() => {
-      if (banner.parentNode) banner.parentNode.removeChild(banner);
-    }, 15000);
+    setTimeout(() => { if (banner.parentNode) banner.remove(); }, 15000);
   }
 
   _showVersionToast() {
     const ver = this._getLocalVersion();
     const lastSeen = localStorage.getItem('2048_lastVersion') || '';
     if (lastSeen !== ver) {
-      if (lastSeen) {
-        const toast = document.createElement('div');
-        toast.className = 'version-toast';
-        toast.textContent = '✨ 已更新至 v' + ver;
-        document.body.appendChild(toast);
-        setTimeout(() => { if (toast.parentNode) toast.remove(); }, 2200);
-      }
+      if (lastSeen) this._showToast('已更新至 v' + ver);
       localStorage.setItem('2048_lastVersion', ver);
     }
   }
 
-  // ---- Save / Load ----
+  // ---- Save / Load / History ----
   _autoSave() {
-    const state = this.engine.getState();
-    this.saves.autoSave(state, this.currentTheme);
+    this.saves.autoSave(this.engine.getState(), this.currentTheme);
   }
 
   _checkAutoSave(defaultSize) {
     if (this.saves.hasAutoSave()) {
       this.$('#restoreModal').classList.remove('hidden');
       return true;
-    } else {
-      // Start new game with default size
-      this.engine.init(defaultSize);
-      this._buildBoardBg(defaultSize);
-      this._renderBoard();
-      return false;
     }
+    this.engine.init(defaultSize);
+    this._buildBoardBg(defaultSize);
+    this._renderBoard();
+    return false;
   }
 
   _showSaveModal() {
@@ -1379,48 +2469,43 @@ class App {
       if (slot.empty) {
         div.innerHTML = `
           <div class="info"><span class="empty-slot">空存档槽 #${slot.id + 1}</span></div>
-          <div class="actions">
-            <button class="btn-sm save" data-action="save" data-slot="${slot.id}">💾 保存</button>
-          </div>`;
+          <div class="actions"><button class="btn-sm save" data-action="save" data-slot="${slot.id}">保存</button></div>`;
       } else {
         const d = new Date(slot.timestamp);
         const dateStr = `${d.getMonth() + 1}/${d.getDate()} ${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')}`;
         div.innerHTML = `
           <div class="info">
             <div class="name">${this._escHtml(slot.name)}</div>
-            <div class="meta">分数: ${slot.state.score} | ${slot.state.size}×${slot.state.size} | ${dateStr}</div>
+            <div class="meta">分数 ${slot.state.score} · ${slot.state.size}×${slot.state.size} · ${dateStr}</div>
           </div>
           <div class="actions">
-            <button class="btn-sm load" data-action="load" data-slot="${slot.id}">📂 读取</button>
-            <button class="btn-sm save" data-action="save" data-slot="${slot.id}">💾 覆盖</button>
-            <button class="btn-sm delete" data-action="delete" data-slot="${slot.id}">🗑</button>
+            <button class="btn-sm load" data-action="load" data-slot="${slot.id}">读取</button>
+            <button class="btn-sm save" data-action="save" data-slot="${slot.id}">覆盖</button>
+            <button class="btn-sm delete" data-action="delete" data-slot="${slot.id}">删除</button>
           </div>`;
       }
       container.appendChild(div);
     }
 
-    // Bind slot actions
     container.querySelectorAll('.btn-sm').forEach(btn => {
       btn.addEventListener('click', () => {
         const action = btn.dataset.action;
-        const slotId = parseInt(btn.dataset.slot);
+        const slotId = parseInt(btn.dataset.slot, 10);
         if (action === 'save') {
-          const name = `存档 ${slotId + 1}`;
-          this.saves.manualSave(slotId, this.engine.getState(), this.currentTheme, name);
-          this._showSaveModal(); // refresh
+          this.saves.manualSave(slotId, this.engine.getState(), this.currentTheme, `存档 ${slotId + 1}`);
+          this._showSaveModal();
         } else if (action === 'load') {
           const save = this.saves.loadSlot(slotId);
           if (save) {
+            for (const el of Object.values(this.tileElements)) el.remove();
+            this.tileElements = {};
             this.engine.restoreState({ ...save.state, elapsedTime: save.state.elapsedTime || 0 });
-            if (save.theme) {
-              this.currentTheme = save.theme;
-              document.documentElement.setAttribute('data-theme', this.currentTheme);
-              this.settings.set('theme', this.currentTheme);
-            }
+            if (save.theme) this._applyTheme(save.theme, true);
             this._buildBoardBg(this.engine.size);
             this._renderBoard();
-            this._updateScores();
+            this._updateScores(false);
             this._updateStats();
+            this._updateUndoBadge();
             this._updateModeBadge();
             this._startTimer();
             this._hideModals();
@@ -1428,7 +2513,7 @@ class App {
           }
         } else if (action === 'delete') {
           this.saves.deleteSlot(slotId);
-          this._showSaveModal(); // refresh
+          this._showSaveModal();
         }
       });
     });
@@ -1437,27 +2522,24 @@ class App {
     this._pauseTimer();
   }
 
-  // ---- History ----
   _showHistory() {
     const history = this.stats.getHistory();
     const container = this.$('#historyList');
     if (history.length === 0) {
-      container.innerHTML = '<div style="text-align:center;opacity:.5;padding:20px">暂无历史记录</div>';
+      container.innerHTML = '<div style="text-align:center;color:var(--text-muted);padding:24px">暂无历史记录</div>';
     } else {
       container.innerHTML = history.map(h => {
         const d = new Date(h.date);
         const dateStr = `${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
         const dur = this._formatTime(h.duration);
-        const wonClass = h.won ? ' won' : '';
-        return `<div class="history-item${wonClass}">
+        return `<div class="history-item${h.won ? ' won' : ''}">
           <div>
             <span class="h-score">${h.score}</span>
-            <span style="font-size:11px;opacity:.6;margin-left:4px">${h.size}×${h.size}</span>
-            ${h.won ? '<span style="font-size:11px;color:#4caf50"> 🏆</span>' : ''}
+            <span style="font-size:11px;color:var(--text-muted);margin-left:6px">${h.size}×${h.size}${h.won ? ' · 达成2048' : ''}</span>
           </div>
           <div class="h-meta">
-            <div>最高: ${h.highestTile} | ${h.steps}步</div>
-            <div>⏱ ${dur} | ${dateStr}</div>
+            <div>最高 ${h.highestTile} · ${h.steps}步</div>
+            <div>${dur} · ${dateStr}</div>
           </div>
         </div>`;
       }).join('');
@@ -1466,28 +2548,37 @@ class App {
     this._pauseTimer();
   }
 
-  // ---- Settings ----
+  // ---- Settings & UI Sync ----
+  _syncBgmUi(playing, mode) {
+    const btn = this.$('#btnQuickBgm');
+    if (btn) btn.classList.toggle('bgm-playing', playing);
+    const note = this.$('#bgmModeNote');
+    if (note) {
+      const label = this.bgm.getTrackLabel();
+      if (!this.bgm.enabled) note.textContent = '主题背景音乐已关闭';
+      else if (mode === 'file') note.textContent = `正在播放：${label}`;
+      else if (playing) note.textContent = `氛围合成：${label}`;
+      else note.textContent = `待机曲目：${label} · 轻触棋盘淡入`;
+    }
+  }
+
   _syncSettingsPanel() {
     const cfg = this.settings.getAll();
-    // Theme options
     this.$$('.theme-option').forEach(opt => {
       opt.classList.toggle('active', opt.dataset.theme === this.currentTheme);
     });
-    // Toggles
+    this.$('#toggleBgm').classList.toggle('on', cfg.bgmEnabled);
+    this.$('#bgmVolume').value = cfg.bgmVolume ?? 42;
+    this.$('#bgmVolumeLabel').textContent = (cfg.bgmVolume ?? 42) + '%';
     this.$('#toggleSound').classList.toggle('on', cfg.soundEnabled);
     this.$('#toggleAnim').classList.toggle('on', cfg.animationEnabled);
     this.$('#toggleScorePopup').classList.toggle('on', cfg.scorePopupEnabled);
     this.$('#toggleHaptic').classList.toggle('on', cfg.hapticEnabled);
-    // Mode buttons
-    const set4 = this.$('#setMode4');
-    const set5 = this.$('#setMode5');
-    const set6 = this.$('#setMode6');
-    set4.style.background = cfg.gridSize === 4 ? 'var(--btn-bg)' : '';
-    set4.style.color = cfg.gridSize === 4 ? 'var(--btn-text)' : '';
-    set5.style.background = cfg.gridSize === 5 ? 'var(--btn-bg)' : '';
-    set5.style.color = cfg.gridSize === 5 ? 'var(--btn-text)' : '';
-    set6.style.background = cfg.gridSize === 6 ? 'var(--btn-bg)' : '';
-    set6.style.color = cfg.gridSize === 6 ? 'var(--btn-text)' : '';
+
+    this.$('#setMode4').classList.toggle('active', this.engine.size === 4);
+    this.$('#setMode5').classList.toggle('active', this.engine.size === 5);
+    this.$('#setMode6').classList.toggle('active', this.engine.size === 6);
+    this._syncBgmUi(this.bgm.isPlaying, this.bgm.mode);
   }
 
   _openSettings() {
@@ -1500,28 +2591,63 @@ class App {
   _closeSettings() {
     this.$('#settingsPanel').classList.remove('open');
     this.$('#settingsBackdrop').classList.remove('open');
-    this._resumeTimer();
+    if (!this.engine.gameOver) this._resumeTimer();
   }
 
   _toggleSetting(key) {
-    const current = this.settings.get(key);
-    this.settings.set(key, !current);
-    if (key === 'soundEnabled') {
-      this.sound.setEnabled(!current);
-    }
-    if (key === 'animationEnabled') {
-      document.body.classList.toggle('no-anim', current); // current is old value
-    }
+    const next = !this.settings.get(key);
+    this.settings.set(key, next);
+    if (key === 'soundEnabled') this.sound.setEnabled(next);
+    if (key === 'bgmEnabled') this.bgm.setEnabled(next);
+    if (key === 'animationEnabled') document.body.classList.toggle('no-anim', !next);
     this._syncSettingsPanel();
   }
 
-  // ---- UI Update Helpers ----
-  _updateScores() {
+  _animateScoreTo(target) {
+    const el = this.$('#curScore');
+    if (!this.settings.get('animationEnabled') || target === this.displayedScore) {
+      this.displayedScore = target;
+      el.textContent = target;
+      return;
+    }
+    const start = this.displayedScore;
+    const diff = target - start;
+    const startT = performance.now();
+    const dur = 220;
+    const box = this.$('#curScoreBox');
+    box.classList.remove('bump');
+    void box.offsetWidth;
+    box.classList.add('bump');
+
+    const step = (now) => {
+      const p = Math.min(1, (now - startT) / dur);
+      const eased = 1 - Math.pow(1 - p, 3);
+      this.displayedScore = Math.round(start + diff * eased);
+      el.textContent = this.displayedScore;
+      if (p < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  }
+
+  _updateScores(animate = false) {
     const statsData = this.stats.getStats();
-    this.$('#curScore').textContent = this.engine.score;
+    if (animate) this._animateScoreTo(this.engine.score);
+    else {
+      this.displayedScore = this.engine.score;
+      this.$('#curScore').textContent = this.engine.score;
+    }
     this.$('#highScore').textContent = Math.max(statsData.highScore, this.engine.score);
     const ht = Math.max(statsData.highestTile, this.engine.getHighestTile());
     this.$('#highestTile').textContent = ht > 0 ? ht : '-';
+  }
+
+  _updateUndoBadge() {
+    const left = this.engine.undoStack.length;
+    const badge = this.$('#undoBadge');
+    const btn = this.$('#btnUndo');
+    badge.textContent = left;
+    badge.classList.toggle('empty', left === 0);
+    btn.disabled = left === 0;
   }
 
   _updateStats() {
@@ -1530,8 +2656,7 @@ class App {
   }
 
   _updateTimerDisplay() {
-    const ms = this.engine.getElapsedMs();
-    this.$('#timeDisplay').textContent = this._formatTime(ms);
+    this.$('#timeDisplay').textContent = this._formatTime(this.engine.getElapsedMs());
   }
 
   _updateModeBadge() {
@@ -1540,9 +2665,7 @@ class App {
 
   _formatTime(ms) {
     const totalSec = Math.floor(ms / 1000);
-    const min = Math.floor(totalSec / 60);
-    const sec = totalSec % 60;
-    return String(min).padStart(2, '0') + ':' + String(sec).padStart(2, '0');
+    return String(Math.floor(totalSec / 60)).padStart(2, '0') + ':' + String(totalSec % 60).padStart(2, '0');
   }
 
   _startTimer() {
@@ -1552,15 +2675,12 @@ class App {
   }
 
   _stopTimer() {
-    if (this.timerInterval) {
-      clearInterval(this.timerInterval);
-      this.timerInterval = null;
-    }
+    if (this.timerInterval) { clearInterval(this.timerInterval); this.timerInterval = null; }
   }
 
   _pauseTimer() {
+    if (this.isPaused) return;
     this.isPaused = true;
-    // Freeze elapsed time
     this.engine.elapsedTime = this.engine.getElapsedMs();
     this.engine.startTime = Date.now();
     this._stopTimer();
@@ -1576,7 +2696,6 @@ class App {
   _hideModals() {
     this.$$('.modal-overlay').forEach(m => m.classList.add('hidden'));
     this._closeSettings();
-    if (!this.engine.gameOver) this._resumeTimer();
   }
 
   _escHtml(str) {
@@ -1587,130 +2706,96 @@ class App {
 
   _haptic(msOrPattern) {
     if (!this.settings.get('hapticEnabled')) return;
-    // Capacitor Haptics (APK) — native Android vibration
     try {
       const cap = window.Capacitor;
       if (cap && cap.Plugins && cap.Plugins.Haptics) {
         const haptics = cap.Plugins.Haptics;
-        // Prefer impact() for simple feedback, vibrate() for custom duration
-        const duration = Array.isArray(msOrPattern)
-          ? msOrPattern.reduce((a, b) => a + b, 0)
-          : msOrPattern;
-        if (haptics.vibrate) {
+        const duration = Array.isArray(msOrPattern) ? msOrPattern.reduce((a, b) => a + b, 0) : msOrPattern;
+        if (haptics.impact && duration <= 35) {
+          haptics.impact({ style: duration <= 18 ? 'LIGHT' : 'MEDIUM' });
+        } else if (haptics.vibrate) {
           haptics.vibrate({ duration: Math.min(duration, 5000) });
-        } else if (haptics.impact) {
-          const style = duration <= 30 ? 'LIGHT' : duration <= 60 ? 'MEDIUM' : 'HEAVY';
-          haptics.impact({ style });
         }
         return;
       }
-    } catch(e) { /* Capacitor not available, try browser fallback */ }
-    // Browser fallback
-    if (navigator.vibrate) {
-      navigator.vibrate(msOrPattern);
-    }
+    } catch(e) {}
+    if (navigator.vibrate) navigator.vibrate(msOrPattern);
   }
 
   // ---- Button Bindings ----
   _bindButtons() {
-    // New game
-    this.$('#btnNewGame').addEventListener('click', () => {
-      this.sound.init();
-      this.newGame();
-    });
+    this.$('#btnNewGame').addEventListener('click', () => { this.sound.init(); this.newGame(); });
+    this.$('#btnUndo').addEventListener('click', () => { this.sound.init(); this._undo(); });
+    this.$('#btnSave').addEventListener('click', () => { this.sound.init(); this._showSaveModal(); });
+    this.$('#btnSaveClose').addEventListener('click', () => this._hideModals());
 
-    // Undo
-    this.$('#btnUndo').addEventListener('click', () => {
-      this.sound.init();
-      this._undo();
-    });
-
-    // Save modal
-    this.$('#btnSave').addEventListener('click', () => {
-      this.sound.init();
-      this._showSaveModal();
-    });
-    this.$('#btnSaveClose').addEventListener('click', () => {
-      this._hideModals();
-    });
-
-    // Theme quick switch
     this.$('#btnTheme').addEventListener('click', () => {
       this.sound.init();
-      const themes = ['classic', 'dark', 'minimal', 'huawei'];
-      const idx = themes.indexOf(this.currentTheme);
-      this.currentTheme = themes[(idx + 1) % themes.length];
-      document.documentElement.setAttribute('data-theme', this.currentTheme);
-      this.settings.set('theme', this.currentTheme);
+      const idx = VALID_THEMES.indexOf(this.currentTheme);
+      const next = VALID_THEMES[(idx + 1) % VALID_THEMES.length];
+      this._applyTheme(next, true);
       this._syncSettingsPanel();
+      const names = { warm: '暖阳陶土', antigravity: '反重力极光', sakura: '樱花柔粉', celadon: '青瓷茶韵', dreamcore: '梦核午夜', forest: '雪松森林' };
+      this._showToast('主题：' + names[next]);
     });
 
-    // History
-    this.$('#btnHistory').addEventListener('click', () => {
+    this.$('#btnQuickBgm').addEventListener('click', () => {
       this.sound.init();
-      this._showHistory();
-    });
-    this.$('#btnHistoryClose').addEventListener('click', () => {
-      this._hideModals();
+      this._toggleSetting('bgmEnabled');
     });
 
-    // Settings
-    this.$('#btnSettings').addEventListener('click', () => {
+    this.$('#modeBadge').addEventListener('click', () => {
       this.sound.init();
       this._openSettings();
     });
-    this.$('#settingsBackdrop').addEventListener('click', () => {
-      this._closeSettings();
-    });
 
-    // Toggles
-    this.$('#toggleSound').addEventListener('click', () => {
-      this.sound.init();
-      this._toggleSetting('soundEnabled');
-    });
-    this.$('#toggleAnim').addEventListener('click', () => {
-      this._toggleSetting('animationEnabled');
-    });
-    this.$('#toggleScorePopup').addEventListener('click', () => {
-      this._toggleSetting('scorePopupEnabled');
-    });
-    this.$('#toggleHaptic').addEventListener('click', () => {
-      this._toggleSetting('hapticEnabled');
-    });
+    this.$('#btnHistory').addEventListener('click', () => { this.sound.init(); this._showHistory(); });
+    this.$('#btnHistoryClose').addEventListener('click', () => this._hideModals());
 
-    // Check update button
+    this.$('#btnSettings').addEventListener('click', () => { this.sound.init(); this._openSettings(); });
+    this.$('#btnSettingsClose').addEventListener('click', () => this._closeSettings());
+    this.$('#settingsBackdrop').addEventListener('click', () => this._closeSettings());
+
+    this.$('#toggleBgm').addEventListener('click', () => { this.sound.init(); this._toggleSetting('bgmEnabled'); });
+    this.$('#bgmVolume').addEventListener('input', (e) => {
+      const val = parseInt(e.target.value, 10);
+      this.$('#bgmVolumeLabel').textContent = val + '%';
+      this.settings.set('bgmVolume', val);
+      this.bgm.setVolume(val / 100);
+    });
+    this.$('#toggleSound').addEventListener('click', () => { this.sound.init(); this._toggleSetting('soundEnabled'); });
+    this.$('#toggleAnim').addEventListener('click', () => this._toggleSetting('animationEnabled'));
+    this.$('#toggleScorePopup').addEventListener('click', () => this._toggleSetting('scorePopupEnabled'));
+    this.$('#toggleHaptic').addEventListener('click', () => this._toggleSetting('hapticEnabled'));
+
     this.$('#btnCheckUpdate').addEventListener('click', () => {
       const status = this.$('#updateStatus');
       const localVer = this._getLocalVersion();
-      status.textContent = '⏳ 正在检查 GitHub 更新...';
+      status.textContent = '正在检查 GitHub 更新...';
       this._fetchLatestRelease()
         .then(release => {
           if (release.version && this._compareVersions(release.version, localVer) > 0) {
-            status.textContent = `🔄 发现新版本 v${release.version}，正在打开下载...`;
+            status.textContent = `发现新版本 v${release.version}，正在打开下载...`;
             this._showUpdateBanner(release.version, release.url);
-            setTimeout(() => { this._openDownloadUrl(release.url); }, 600);
+            setTimeout(() => this._openDownloadUrl(release.url), 600);
           } else {
-            status.textContent = `✅ 已是最新版本 v${localVer}`;
+            status.textContent = `已是最新版本 v${localVer}`;
             setTimeout(() => { status.textContent = ''; }, 2500);
           }
         })
         .catch(() => {
-          status.textContent = '⚠ 无法连接 GitHub，请检查网络';
+          status.textContent = '无法连接 GitHub，请检查网络';
           setTimeout(() => { status.textContent = ''; }, 2500);
         });
     });
 
-    // Theme options
     this.$$('.theme-option').forEach(opt => {
       opt.addEventListener('click', () => {
-        this.currentTheme = opt.dataset.theme;
-        document.documentElement.setAttribute('data-theme', this.currentTheme);
-        this.settings.set('theme', this.currentTheme);
+        this._applyTheme(opt.dataset.theme, true);
         this._syncSettingsPanel();
       });
     });
 
-    // Mode switches
     const doSetMode = (size) => {
       if (this.engine.size !== size && this.engine.steps > 0) {
         if (!confirm('切换模式将开始新游戏，确定吗？')) return;
@@ -1720,55 +2805,39 @@ class App {
         this._closeSettings();
         return;
       }
-      this.engine.init(size);
       this.settings.set('gridSize', size);
-      this._buildBoardBg(size);
-      this._renderBoard();
-      this._updateScores();
-      this._updateStats();
-      this._updateModeBadge();
-      this._startTimer();
-      this._autoSave();
+      this.newGame(size);
       this._syncSettingsPanel();
-      this._closeSettings();
     };
     this.$('#setMode4').addEventListener('click', () => doSetMode(4));
     this.$('#setMode5').addEventListener('click', () => doSetMode(5));
     this.$('#setMode6').addEventListener('click', () => doSetMode(6));
 
-    // Win dialog
     this.$('#btnWinContinue').addEventListener('click', () => {
       this.engine.wonContinue = true;
       this.engine.gameOver = false;
       this._hideModals();
-      this._resumeTimer();
     });
     this.$('#btnWinEnd').addEventListener('click', () => {
       this.stats.recordGame(this.engine, true);
-      this._updateScores();
+      this._updateScores(false);
       this.engine.gameOver = true;
       this._hideModals();
     });
+    this.$('#btnLoseRetry').addEventListener('click', () => this.newGame(this.engine.size));
 
-    // Lose dialog
-    this.$('#btnLoseRetry').addEventListener('click', () => {
-      this.newGame(this.engine.size);
-    });
-
-    // Restore dialog
     this.$('#btnRestoreYes').addEventListener('click', () => {
       const save = this.saves.getAutoSave();
       if (save) {
+        for (const el of Object.values(this.tileElements)) el.remove();
+        this.tileElements = {};
         this.engine.restoreState({ ...save.state, elapsedTime: save.state.elapsedTime || 0 });
-        if (save.theme) {
-          this.currentTheme = save.theme;
-          document.documentElement.setAttribute('data-theme', this.currentTheme);
-          this.settings.set('theme', this.currentTheme);
-        }
+        if (save.theme) this._applyTheme(save.theme, true);
         this._buildBoardBg(this.engine.size);
         this._renderBoard();
-        this._updateScores();
+        this._updateScores(false);
         this._updateStats();
+        this._updateUndoBadge();
         this._updateModeBadge();
         this._startTimer();
         this._syncSettingsPanel();
@@ -1777,29 +2846,20 @@ class App {
     });
     this.$('#btnRestoreNo').addEventListener('click', () => {
       this.saves.deleteSlot(0);
-      this.engine.init(this.settings.get('gridSize'));
-      this._buildBoardBg(this.engine.size);
-      this._renderBoard();
-      this._updateModeBadge();
-      this._startTimer();
-      this.$('#restoreModal').classList.add('hidden');
+      this.newGame(this.settings.get('gridSize'));
     });
 
-    // Close modals on overlay click
     this.$$('.modal-overlay').forEach(overlay => {
       overlay.addEventListener('click', (e) => {
         if (e.target === overlay) {
-          // Don't close restore/win/lose modals by clicking overlay
           if (overlay.id === 'restoreModal' || overlay.id === 'winModal' || overlay.id === 'loseModal') return;
           overlay.classList.add('hidden');
-          this._resumeTimer();
+          if (!this.engine.gameOver) this._resumeTimer();
         }
       });
     });
 
-    // Initial auto-save after first interaction
     const doInitSave = () => {
-      // 如果恢复弹窗正在显示，不要覆盖自动存档（触屏设备上 touchstart 先于 click 触发）
       if (!this.$('#restoreModal').classList.contains('hidden')) {
         document.removeEventListener('touchstart', doInitSave);
         document.removeEventListener('click', doInitSave);
@@ -1823,26 +2883,23 @@ document.addEventListener('DOMContentLoaded', () => {
 if ('serviceWorker' in navigator && location.protocol === 'https:') {
   navigator.serviceWorker.register('sw.js')
     .then(reg => {
-      // 检测到新 SW 已安装等待激活 → 提示用户刷新
       reg.addEventListener('updatefound', () => {
         const newSW = reg.installing;
         if (!newSW) return;
         newSW.addEventListener('statechange', () => {
           if (newSW.state === 'installed' && navigator.serviceWorker.controller) {
-            // 新 SW 已就绪，弹 toast 提示
             const toast = document.createElement('div');
             toast.className = 'version-toast';
-            toast.textContent = '🔄 新版本已就绪，刷新后生效';
+            toast.textContent = '新版本已就绪，点此刷新';
             toast.style.animation = 'toastIn .4s ease';
-            document.body.appendChild(toast);
-            toast.addEventListener('click', () => { location.reload(); });
             toast.style.pointerEvents = 'auto';
             toast.style.cursor = 'pointer';
+            document.body.appendChild(toast);
+            toast.addEventListener('click', () => location.reload());
             setTimeout(() => { if (toast.parentNode) toast.remove(); }, 5000);
           }
         });
       });
-      // 每次打开时主动检查 SW 更新
       reg.update().catch(() => {});
     })
     .catch(() => {});
